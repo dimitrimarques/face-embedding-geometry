@@ -1,0 +1,44 @@
+extends: datasets.yaml
+model:
+  name: iresnet50
+  embedding_size: 512
+  dropout: 0.0
+  input_color: RGB
+head:
+  margin: 0.4
+  margin_alpha: 0.333
+  mean_std_alpha: 0.05
+  scale: 64.0
+  epsilon: 0.001
+augmentation:
+  flip_probability: 0.5
+partial_fc:
+  implementation: cpu
+  optimizer: sgd
+  sample_rate: 0.1
+  min_sampled_classes: 20000
+  max_sampled_classes: 40000
+  momentum: 0.9
+  weight_decay: 0.0005
+  lr_multiplier: 1.0
+  init_stddev: 0.01
+  seed: 42
+training:
+  batch_size: 64
+  epochs: 20
+  optimizer:
+    name: sgd
+  learning_rate: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  schedule: multistep
+  milestones: [8, 12, 18]
+  gamma: 0.1
+  checkpoint_every: 200000
+  log_every: 20
+  output_dir: ${FEG_TRAIN_OUTPUT}
+runtime:
+  seed: 42
+  threads: 8
+  precision: fp32
+  device: cuda

@@ -1,0 +1,11 @@
+# Protocol intent for Phase 4. Phase 2 commands do not consume this file.
+baseline_dimensions: 512
+primary_representation: l2_normalized
+reduction:
+  methods: [pca, umap]
+  target_dimensions: [16, 32, 64, 128, 256]
+  visualization_dimensions: 2
+  fit_partition: fit
+verification:
+  benchmark_partitions: [lfw_official_test, ijbc_official_test]
+  ijbc_reduction_stage: after_template_aggregation

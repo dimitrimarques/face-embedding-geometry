@@ -1,0 +1,2 @@
+# Local installation with the test extra. See README for the validated environment.
+-e .[test]

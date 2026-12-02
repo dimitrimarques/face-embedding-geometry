@@ -1,0 +1,5 @@
+cff-version: 1.2.0
+message: "Cite this software by its title and version. The author list is pending confirmation."
+title: "Face Embedding Geometry"
+type: software
+version: "0.1.0"
