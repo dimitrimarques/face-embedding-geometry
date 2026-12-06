@@ -24,7 +24,7 @@ partial_fc:
   init_stddev: 0.01
   seed: 42
 training:
-  batch_size: 64
+  batch_size: 256
   epochs: 20
   optimizer:
     name: sgd

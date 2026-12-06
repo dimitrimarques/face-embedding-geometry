@@ -84,19 +84,37 @@ def lfw_scores(features, labels, folds, *, folder, min_tail_count=10):
     return scores, report
 
 
-def monitor_lfw(model, device, config, evaluation):
-    """Optional monitoring on an explicitly supplied validation BIN."""
+def monitor_bin(model, device, model_color, source, *, batch_size=128, flip=True, folds=10):
+    """Evaluate ordered verification pairs from a prealigned benchmark BIN."""
     from ..embeddings.extraction import benchmark_batches
 
-    items, labels, _ = load_bin_protocol(evaluation["validation_bin"])
-    extractor = EmbeddingExtractor(model, device, config.get("input_color", "RGB"))
-    flip = evaluation.get("flip", True)
-    batch_size = evaluation.get("batch_size", 128)
+    items, labels, info = load_bin_protocol(source)
+    extractor = EmbeddingExtractor(model, device, model_color)
     if batch_size < 1:
         raise ValueError("Expected positive evaluation batch size")
     features = [raw + flipped if flip else raw for _, raw, flipped in benchmark_batches("lfw-bin", items, batch_size, extractor, flip, 0)]
-    _, report = lfw_scores(np.concatenate(features), labels, evaluation.get("folds", 10), folder=False)
+    _, report = lfw_scores(np.concatenate(features), labels, folds, folder=False)
+    return dict(pairs=info["num_pairs"], protocol_sha256=info["protocol_sha256"], flip=flip, **report)
+
+
+def monitor_lfw(model, device, config, evaluation):
+    """Monitor an explicitly supplied validation BIN using the legacy log schema."""
+    report = monitor_bin(
+        model,
+        device,
+        config.get("input_color", "RGB"),
+        evaluation["validation_bin"],
+        batch_size=evaluation.get("batch_size", 128),
+        flip=evaluation.get("flip", True),
+        folds=evaluation.get("folds", 10),
+    )
+    for key in ("pairs", "protocol_sha256", "flip"):
+        del report[key]
     return report
+
+
+def monitor_benchmarks(model, device, model_color, sources, *, batch_size):
+    return {name: monitor_bin(model, device, model_color, source, batch_size=batch_size) for name, source in sources.items()}
 
 
 def _check_protocol(store, identity):
@@ -104,31 +122,17 @@ def _check_protocol(store, identity):
         raise ValueError("Benchmark protocol differs from the extraction manifest")
 
 
-def evaluate(
-    directory,
-    source,
-    output,
-    *,
-    pairs=None,
-    folds=10,
-    fars=(1e-4, 1e-3, 1e-2),
-    min_tail_count=10,
-    threshold=None,
-    norm_score=False,
-    detector_score=True,
-):
-    store = EmbeddingStore(directory)
+def benchmark_features(store, source, *, pairs=None, folds=10, norm_score=False, detector_score=True):
+    """Read validated benchmark rows and the official pair order."""
     dataset = store.metadata["dataset"]
-    report = dict(dataset=dataset, checkpoint_sha256=store.metadata["checkpoint_sha256"], flip=store.flipped is not None)
+    ids = counts = None
     if dataset == "lfw-bin":
         _, labels, info = load_bin_protocol(source)
         _check_protocol(store, {"bin_sha256": info["protocol_sha256"]})
         if len(store.raw) != 2 * len(labels) or [row["sample_id"] for row in store.records()] != list(range(len(store.raw))):
             raise ValueError("LFW BIN sample order mismatch")
         features = store.raw if store.flipped is None else store.raw + store.flipped
-        scores, cv = lfw_scores(features, labels, folds, folder=False)
-        report.update(cv)
-        report["legacy_full_set_diagnostic"] = legacy_best_accuracy(labels, scores)
+        left, right = np.arange(0, len(features), 2), np.arange(1, len(features), 2)
     elif dataset == "lfw-folder":
         protocol = load_lfw_folder(source, pairs)
         _check_protocol(store, {"pairs_sha256": file_sha256(Path(pairs))})
@@ -140,12 +144,8 @@ def evaluate(
         if set(lookup) != expected or len(store.raw) != len(lookup):
             raise ValueError("LFW sample manifest differs from the protocol")
         indices = [lookup[path.relative_to(protocol.root).as_posix()] for pair in protocol.pairs for path in pair]
-        features = store.raw[indices]
-        if store.flipped is not None:
-            features += store.flipped[indices]
-        scores, cv = lfw_scores(features, labels, folds, folder=True, min_tail_count=min_tail_count)
-        report.update(cv)
-        report["legacy_full_set_diagnostic"] = legacy_best_accuracy(labels, scores)
+        features = store.raw if store.flipped is None else store.raw + store.flipped
+        left, right = np.asarray(indices[::2]), np.asarray(indices[1::2])
     elif dataset == "ijbc":
         protocol = load_ijbc(source)
         _check_protocol(store, protocol.identity)
@@ -172,17 +172,53 @@ def evaluate(
                 store.raw[rows], flipped, flipped is not None, norm_score, detector_score, protocol.face_scores[rows]
             )
         features, ids, _ = image2template_feature(processed, protocol.templates, protocol.medias, show_progress=False)
-        scores = verification_11(
-            features,
-            ids,
-            protocol.p1,
-            protocol.p2,
-            show_progress=False,
-            template_counts=template_observation_counts(protocol.templates, protocol.medias),
-        )
-        report.update(norm_score=norm_score, detector_score=detector_score, representation="original_512d_template")
+        left, right = protocol.p1, protocol.p2
+        counts = template_observation_counts(protocol.templates, protocol.medias)
     else:
         raise ValueError("Verification requires LFW or IJB-C embeddings")
+    return features, labels, left, right, ids, counts
+
+
+def evaluate(
+    directory,
+    source,
+    output,
+    *,
+    pairs=None,
+    folds=10,
+    fars=(1e-4, 1e-3, 1e-2),
+    min_tail_count=10,
+    threshold=None,
+    norm_score=False,
+    detector_score=True,
+):
+    store = EmbeddingStore(directory)
+    prepared = benchmark_features(store, source, pairs=pairs, folds=folds, norm_score=norm_score, detector_score=detector_score)
+    return evaluate_prepared(
+        store,
+        prepared,
+        output,
+        folds=folds,
+        fars=fars,
+        min_tail_count=min_tail_count,
+        threshold=threshold,
+        norm_score=norm_score,
+        detector_score=detector_score,
+    )
+
+
+def evaluate_prepared(store, prepared, output, *, folds, fars, min_tail_count, threshold=None, norm_score=False, detector_score=True):
+    dataset = store.metadata["dataset"]
+    report = dict(dataset=dataset, checkpoint_sha256=store.metadata["checkpoint_sha256"], flip=store.flipped is not None)
+    features, labels, left, right, ids, counts = prepared
+    if dataset == "ijbc":
+        scores = verification_11(features, ids, left, right, show_progress=False, template_counts=counts)
+        report.update(norm_score=norm_score, detector_score=detector_score, representation="original_512d_template")
+    else:
+        indices = np.column_stack((left, right)).ravel()
+        scores, cv = lfw_scores(features[indices], labels, folds, folder=dataset == "lfw-folder", min_tail_count=min_tail_count)
+        report.update(cv)
+        report["legacy_full_set_diagnostic"] = legacy_best_accuracy(labels, scores)
     metrics, (fpr, tpr, thresholds) = score_report(labels, scores, fars, min_tail_count, threshold)
     report.update(metrics)
     output = output_directory(output)
