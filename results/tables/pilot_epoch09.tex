@@ -1,0 +1,56 @@
+\begin{table}[ht]
+\centering
+\caption{Dimensionality estimates on 10,000 fit embeddings per seed. Values are means and standard deviations across three pilot seeds with overlapping fit samples.}
+\label{tab:pilot-intrinsic}
+\begin{tabular}{lr}
+\hline
+Estimator & Dimensions \\
+\hline
+TwoNN & 9.92 $\pm$ 0.05 \\
+MLE ($k=5$) & 14.18 $\pm$ 0.05 \\
+MLE ($k=10$) & 13.09 $\pm$ 0.02 \\
+MLE ($k=20$) & 13.40 $\pm$ 0.01 \\
+Participation ratio & 172.99 $\pm$ 0.10 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[ht]
+\centering
+\caption{Geometry, Glint360K classification and LFW verification for the epoch 9 pilot. Values are means and standard deviations across three seeds. LFW thresholds were calibrated on the Glint360K validation partition.}
+\label{tab:pilot-comparison}
+\begin{tabular}{lrrrrr}
+\hline
+Method & Dim. & Trustw. ($k=10$) & Spearman & $k$-NN (\%) & LFW (\%) \\
+\hline
+Original & 512 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 99.71 $\pm$ 0.00 & 99.75 $\pm$ 0.00 \\
+PCA & 16 & 0.832 $\pm$ 0.001 & 0.323 $\pm$ 0.006 & 54.29 $\pm$ 0.64 & 92.91 $\pm$ 0.25 \\
+UMAP & 16 & 0.753 $\pm$ 0.001 & 0.051 $\pm$ 0.006 & 29.87 $\pm$ 0.23 & 82.41 $\pm$ 0.27 \\
+PCA & 32 & 0.911 $\pm$ 0.001 & 0.423 $\pm$ 0.005 & 84.25 $\pm$ 0.53 & 97.01 $\pm$ 0.24 \\
+UMAP & 32 & 0.755 $\pm$ 0.001 & 0.052 $\pm$ 0.005 & 30.34 $\pm$ 0.75 & 82.28 $\pm$ 0.12 \\
+PCA & 64 & 0.961 $\pm$ 0.000 & 0.561 $\pm$ 0.003 & 96.70 $\pm$ 0.23 & 98.79 $\pm$ 0.06 \\
+UMAP & 64 & 0.754 $\pm$ 0.002 & 0.051 $\pm$ 0.005 & 30.29 $\pm$ 0.17 & 82.23 $\pm$ 0.50 \\
+PCA & 128 & 0.993 $\pm$ 0.000 & 0.772 $\pm$ 0.004 & 99.31 $\pm$ 0.17 & 99.54 $\pm$ 0.03 \\
+UMAP & 128 & 0.754 $\pm$ 0.002 & 0.051 $\pm$ 0.005 & 30.27 $\pm$ 0.66 & 82.29 $\pm$ 0.29 \\
+PCA & 256 & 1.000 $\pm$ 0.000 & 0.998 $\pm$ 0.000 & 99.73 $\pm$ 0.03 & 99.75 $\pm$ 0.00 \\
+UMAP & 256 & 0.753 $\pm$ 0.002 & 0.051 $\pm$ 0.005 & 30.19 $\pm$ 0.07 & 82.43 $\pm$ 0.35 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[ht]
+\centering
+\caption{IJB-C 1:1 results for the original 512-dimensional template representation. The ROC-AUC is 99.65\% and the EER is 1.50\%.}
+\label{tab:pilot-ijbc}
+\begin{tabular}{rrrr}
+\hline
+Target FAR & Observed FAR & TAR (\%) & False accepts \\
+\hline
+$10^{-6}$ & 9.59e-07 & 83.47 & 15 \\
+$10^{-5}$ & 9.98e-06 & 91.44 & 156 \\
+$10^{-4}$ & 9.98e-05 & 94.87 & 1,560 \\
+$10^{-3}$ & 0.000999 & 96.95 & 15,630 \\
+\hline
+\end{tabular}
+\end{table}
+
