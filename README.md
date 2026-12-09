@@ -1,6 +1,18 @@
 # Face Embedding Geometry
 
-Phase 2 supplies an independent PyTorch pipeline for a fixed IResNet-50/AdaFace backbone, Glint360K partitioning and embedding extraction, and LFW and IJB-C 1:1 verification. Phase 4 adds E1–E3 and aggregate reporting. The scientific checkpoint and the first pilot with real embeddings are pending. See [code provenance](NOTICES/PROVENANCE.md) for reuse and publication status.
+This UFSCar Pattern Recognition project studies the intrinsic dimensionality, geometric preservation and verification performance of 512-dimensional face embeddings. The experiments compare PCA and UMAP with a frozen IResNet-50 trained on Glint360K using AdaFace. The verification benchmarks are LFW, CFP-FP, AgeDB-30 and IJB-C.
+
+[Read the paper](paper/face-embedding-geometry-v0.6.pdf) · [Reproduce the experiments](paper/README.md) · [Code provenance](NOTICES/PROVENANCE.md)
+
+## Selected results
+
+**Geometric preservation.** PCA preserved local neighborhoods and global distance ranks better than the tested UMAP configuration at all five evaluated dimensions on the Glint360K holdout.
+
+[![Trustworthiness at k = 10 and Spearman distance correlation for PCA and UMAP from 16D to 256D on held-out Glint360K identities.](results/figures/confirmatory_geometry.png)](paper/figures/confirmatory_geometry.pdf)
+
+**IJB-C 1:1 verification.** Applying PCA to each image before template aggregation gave 85.38% true acceptance at a false acceptance rate of 10⁻⁶ in 256 dimensions, compared with 83.47% at 512 dimensions. The gap varied across the ROC operating points.
+
+[![IJB-C ROC curves for PCA and UMAP at 128 and 256 dimensions, with the original 512D baseline in both panels.](results/figures/ijbc_image_reduction_roc.png)](paper/figures/ijbc_image_reduction_roc.pdf)
 
 ## Installation on Ubuntu
 
@@ -75,7 +87,7 @@ feg-verify --directory "$PRIVATE_IJBC_EMBEDDINGS" --source "$IJB_ROOT" \
   --output "$PRIVATE_IJBC_RESULTS" --fars 0.00001 0.0001 0.001
 ```
 
-Verification produces aggregate `metrics.json` and `roc.npz`. The empirical FAR operating points include support and effective FAR. Accuracy at an external threshold requires independent validation calibration via `--threshold`. Keep benchmark test data out of reducer fitting and scoring calibration. The planned IJB-C reduction applies after template aggregation and requires fitting templates from an approved independent source. Set `evaluation.glint360k: true` for fixed verification pairs from the Glint360K validation split at each epoch boundary. The metrics are written to the training JSONL. Use `feg-validate --config configs/training.yaml --run-dir "$FEG_TRAIN_OUTPUT"` in a separate terminal to watch saved epoch checkpoints, or add `--once` to evaluate only existing checkpoints. It writes aggregate validation JSON files beside the checkpoints. Epoch monitoring also accepts `evaluation.validation_bin` for a separate validation BIN.
+Verification produces aggregate `metrics.json` and `roc.npz`. The empirical FAR operating points include support and effective FAR. Accuracy at an external threshold requires independent validation calibration via `--threshold`. Keep benchmark test data out of reducer fitting and scoring calibration. Set `evaluation.glint360k: true` for fixed verification pairs from the Glint360K validation split at each epoch boundary. The metrics are written to the training JSONL. Use `feg-validate --config configs/training.yaml --run-dir "$FEG_TRAIN_OUTPUT"` in a separate terminal to watch saved epoch checkpoints, or add `--once` to evaluate only existing checkpoints. It writes aggregate validation JSON files beside the checkpoints. Epoch monitoring also accepts `evaluation.validation_bin` for a separate validation BIN.
 
 ## Resource planning
 
@@ -104,7 +116,9 @@ feg-report "$PRIVATE_E1/results.json" "$PRIVATE_E2/results.json" \
 
 Raw and L2 are available for E1, E2 and classification. The default is L2. For all image evaluations, use matching flip fusion for fitting and evaluation. Extract Glint360K with `--glint-flip` when comparing to LFW embeddings extracted with flip enabled. Run LFW folder verification with the same `--pairs` argument used for extraction. A validation-pairs CSV has columns `left,right,label` with sample IDs from its own independent embedding store and binary labels matching declared identities. Never calibrate on the official benchmark pairs. The official 512D baseline remains available as a separate report. The fixed externally calibrated threshold is applied to the official pairs in order, with per-fold held-out accuracy for LFW.
 
-IJB-C projects after flip fusion, detection weighting, media averaging, template summation and L2 normalization. It requires **both** a compatible independent template fit store and a compatible independent template validation store, even if independent image data are available. Private organizers can write these via `embeddings.storage.save_batches` using `representation_level: template`, `split: fit` or `validation`, a distinct dataset name, the same checkpoint SHA-256 and `template_aggregation` with boolean keys `flip`, `norm_score` and `detector_score`. Supply only authorized, aggregated templates with unique sample IDs and identity labels. Use `fit --level template` for those reducers. This release does not assume a template-level data source and does not infer identity overlap across datasets.
+The paper's IJB-C experiment projects image embeddings before aggregation. Run the [paper's reproduction script](paper/README.md#ijb-c-image-level-reduction) with authorized local data and the frozen image-level reducers.
+
+The `feg-experiment verification` command also supports IJB-C projection after flip fusion, detection weighting, media averaging, template summation and L2 normalization. This mode requires **both** a compatible independent template fit store and a compatible independent template validation store. Private organizers can write these via `embeddings.storage.save_batches` using `representation_level: template`, `split: fit` or `validation`, a distinct dataset name, the same checkpoint SHA-256 and `template_aggregation` with boolean keys `flip`, `norm_score` and `detector_score`. Supply only authorized, aggregated templates with unique sample IDs and identity labels. Use `fit --level template` for those reducers. Cross-dataset identity overlap must be assessed separately.
 
 ### Metrics
 
