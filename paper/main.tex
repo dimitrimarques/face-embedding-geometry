@@ -1,0 +1,664 @@
+\documentclass{article}
+\usepackage{arxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{microtype}
+\usepackage[numbers]{natbib}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\TAR}{\operatorname{TAR}}
+\newcommand{\FAR}{\operatorname{FAR}}
+\title{Intrinsic Dimensionality and Geometric Preservation of Deep Face Embeddings: A Comparative Study of PCA and UMAP}
+\author{Dimitri Marques\\
+Pattern Recognition, Department of Computing\\
+Federal University of S\~ao Carlos (UFSCar), Brazil\\}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We compare principal component analysis (PCA) and Uniform Manifold Approximation and Projection (UMAP) for reducing 512-dimensional face embeddings from a fixed IResNet-50 trained on Glint360K with AdaFace. After a pilot using 10,000 fitting embeddings per seed, the confirmatory experiment used 30,000 per seed and evaluated 110 Glint360K identities that had been excluded from the pilots. The confirmatory TwoNN estimate was 7.49, the nearest-neighbor maximum likelihood estimates ranged from 12.00 to 14.74, and the linear participation ratio was 174.94. PCA preserved local neighborhoods and distance ranks better than the tuned UMAP configuration at all five matched dimensions. At 128 dimensions, PCA reached 99.58\% balanced gallery/probe accuracy compared with 42.76\% for UMAP. The paired difference was 56.81 percentage points, with a 95\% identity-bootstrap interval of 51.08 to 62.58 points. PCA at 128 dimensions reached 99.41\% LFW accuracy with a threshold calibrated on Glint360K, compared with 99.73\% at 512 dimensions. PCA at 128 dimensions achieved 94.46\% and 96.08\% accuracy on CFP-FP and AgeDB-30, respectively, compared with 95.93\% and 96.95\% at 512 dimensions. On IJB-C at a false acceptance rate of $10^{-6}$, PCA before template aggregation reached true acceptance rates of 84.54\% at 128D and 85.38\% at 256D, compared with 83.47\% for the original 512D templates. The observed difference between local dimension and verification performance underscores the need to evaluate geometry and discrimination separately.
+
+\end{abstract}
+\keywords{Face recognition \and Intrinsic dimensionality \and PCA \and UMAP \and Manifold learning \and Pattern recognition}
+
+\section{Introduction}
+Face recognition is a pattern recognition problem in which a representation must preserve information about identity while suppressing nuisance variations such as illumination, facial expression, pose and acquisition conditions. Contemporary systems address this problem through deep neural networks that map images to feature vectors, which may then be compared without retaining the classification head used during training. Margin-based objectives such as ArcFace and AdaFace explicitly encourage discriminative representations \cite{deng2019,kim2022}. Their success makes the learned feature space, rather than only the prediction accuracy of the network, a natural object of study.
+
+The dimensionality of a feature vector is a design choice. A 512-dimensional representation does not necessarily require 512 independent coordinates to describe the observed data. Dependencies among coordinates may arise from training, facial appearance, or variation within and between identities. Furthermore, normalized embeddings lie on a unit hypersphere, introducing a geometric constraint even before additional structure in the distribution is considered. The intrinsic dimension of the data and the dimension necessary to preserve identity information need not coincide: a direction with small variance may still distinguish difficult pairs.
+
+Dimensionality reduction provides a controlled way to investigate this distinction. PCA constructs an orthogonal linear subspace with maximal retained variance, whereas UMAP uses neighborhood structure to learn nonlinear coordinates \cite{jolliffe2016,mcinnes2018}. These alternatives express different notions of fidelity. Preserving large-scale variance or local relationships does not guarantee that verification decisions remain unchanged. Conversely, a reduction may improve certain geometric measures without improving discrimination. A two-dimensional visualization alone cannot resolve these questions.
+
+The investigation fixes the neural feature extractor and varies only the representation and the reduction procedure. The study combines dimension estimation, local and global geometric evaluation, and verification of facial identity under a common experimental protocol. This separation avoids conflating the effects of a different backbone, loss function, or training trajectory with the effects of projection. It also allows analysis to be performed on cached embeddings without retraining a neural network for every target dimension.
+
+\subsection{Research questions}
+\begin{enumerate}
+\item[RQ1.] What are the estimated intrinsic and effective linear dimensionalities of deep face representations, and how sensitive are these estimates to the sampling and neighborhood scale?
+\item[RQ2.] How do PCA and UMAP preserve local neighborhoods, global distance relationships, and identity separability at the same target dimensions?
+\item[RQ3.] How does dimensionality reduction affect face verification and nearest-neighbor classification on samples that were not used to fit the reductions?
+\end{enumerate}
+The stronger claim of generalization to identities unseen by the backbone requires additional evidence of identity separation across training and evaluation sources.
+
+\subsection{Hypotheses and intended contributions}
+The first hypothesis is that measured intrinsic dimension is substantially lower than the nominal embedding dimension. The second is that PCA better preserves global distance ordering while UMAP better preserves local neighborhoods at strong compression. Neither follows automatically from the objectives of the methods. A third hypothesis is that some reduced representation retains verification performance within a predefined tolerance relative to the original space. The confirmatory protocol fixed balanced classification accuracy at 128 dimensions as its primary paired contrast. The IJB-C baseline emphasizes the empirical operating point at FAR $10^{-6}$.
+
+The intended contributions are (i) a comparison of local intrinsic-dimension estimates and linear spectral summaries; (ii) a matched-dimensionality evaluation of two contrasting dimensionality reduction methods; and (iii) an out-of-sample study of the relationship between geometric preservation and discriminative performance. The study does not propose a new face recognition architecture or a new reduction algorithm. Claims of novelty relative to closely related work remain subject to an expanded literature review.
+
+\section{Related Work}
+\subsection{Discriminative deep face representations}
+ArcFace introduces an additive angular margin in the classification objective \cite{deng2019}. The angular interpretation is particularly relevant to verification, because normalized representations can be compared directly by direction. AdaFace makes the margin adaptive using feature norms as a proxy for image quality \cite{kim2022}. These objectives motivate studying both feature direction and norm, without treating either as direct measurements of image quality.
+
+Large-scale identity classification also raises computational constraints. Partial FC samples a subset of negative class centers while retaining positive classes, allowing training with a large identity vocabulary \cite{an2021}. Glint360K, introduced in that context, is the training source for this study. The role of supervised training here is to generate a fixed feature space, rather than to optimize a new objective.
+
+\subsection{Linear and nonlinear dimensionality reduction}
+PCA is a classical method that orders orthogonal directions according to empirical variance \cite{jolliffe2016}. It gives a reproducible explicit mapping for new samples and a transparent spectrum for interpreting effective dimension. However, a curved distribution may require many linear components even if its local degrees of freedom are few.
+
+UMAP builds a weighted neighborhood graph and optimizes a low-dimensional representation that approximates the observed relationships \cite{mcinnes2018}. This makes it a relevant alternative where the data are not adequately described by a linear subspace. Unlike the explicit affine PCA map, standard nonparametric UMAP relies on the fitted reference data and local optimization for out-of-sample transformation \cite{umaptransform}. The cost and stability of that operation are therefore part of a fair comparison.
+
+\subsection{Intrinsic dimension and geometric evaluation}
+Nearest-neighbor estimators infer dimension from local distance statistics. Levina and Bickel derive an estimator based on a local Poisson approximation \cite{levina2004}. Facco et al. use the ratio of the second and first neighbor distances to estimate intrinsic dimension with minimal neighborhood information \cite{facco2017}. Both methods depend on assumptions about local sampling, density, and geometry. A covariance-spectrum summary complements these estimates but should not be interpreted as the same mathematical quantity.
+
+Neighborhood-preservation measures offer a way to assess reduced representations beyond visual inspection \cite{venna2001}. For face embeddings, identity labels also make it possible to distinguish geometric fidelity from class separation. Verification benchmarks such as LFW and IJB-C provide complementary evaluation scenarios \cite{huang2007,maze2018}. The present study combines these perspectives within one fixed-backbone protocol.
+
+Prior work has also examined reducing deployed face descriptors through coordinate selection \cite{hofer2024}. The present study evaluates PCA and UMAP on independent observations and relates verification accuracy to both intrinsic-dimension estimates and preservation of the original space.
+
+\section{Theoretical Background}
+\subsection{Feature spaces and angular geometry}
+Let $f_\theta:\mathcal{X}\to\R^{D}$ be the trained feature extractor, where $D=512$. For image $x_i$, let $h_i=f_\theta(x_i)$ denote the raw feature and
+\begin{equation}
+ z_i=\frac{h_i}{\norm{h_i}},\qquad \norm{h_i}>0.
+ \label{eq:l2}
+\end{equation}
+The normalized features lie on $\mathbb S^{D-1}$. For two such vectors the cosine similarity and chord distance satisfy
+\begin{align}
+ s(z_i,z_j)&=z_i^\top z_j,\\
+ \norm{z_i-z_j}^2&=2(1-s(z_i,z_j)).
+ \label{eq:chord}
+\end{align}
+The angular distance is $\arccos(s(z_i,z_j))$. These quantities induce equivalent neighbor rankings on unit vectors, but the numerical distances differ. This matters for algorithms whose affinity weights depend on the actual distances rather than their ranks. The geometric study uses Euclidean chord distance in the normalized original space.
+
+In high-dimensional spherical spaces, randomly oriented vectors can be nearly orthogonal. For independent uniformly distributed unit vectors, rotational symmetry gives $\mathbb{E}[z_i^\top z_j]=0$ and $\mathbb{E}[(z_i^\top z_j)^2]=1/D$. Real learned features need not be uniformly distributed or independent; the uniform model is only a reference illustrating why average separation is insufficient to characterize hard impostors. Verification is driven by overlapping tails of score distributions, not simply the distance between their means.
+
+\subsection{Residual feature extraction and adaptive angular margins}
+The selected IResNet-50 is a residual architecture adapted to face recognition. Abstractly a residual block computes $u_{\ell+1}=u_\ell+F_\ell(u_\ell)$ when dimensions agree, with a compatible shortcut otherwise. The PyTorch implementation emits 512-dimensional features from aligned $112\times112$ RGB inputs. A classification head is required during training but excluded from embedding extraction.
+
+For normalized features and class weights, logits are based on the angle $\theta_j$ between a feature and class center. A generic margin-based classification objective is
+\begin{equation}
+ \mathcal L_i=-\log\frac{\exp(s\,g(\theta_{c_i},q_i))}
+ {\exp(s\,g(\theta_{c_i},q_i))+\sum_{j\ne c_i}\exp(s\cos\theta_j)},
+\end{equation}
+where $c_i$ is the identity label, $s$ is a logit scale, and $q_i$ denotes a quality-related quantity. In AdaFace, the target modification uses both angular and additive margin terms derived from a standardized feature norm \cite{kim2022}. The pilot uses margin 0.4, logit scale 64, norm scaling factor 0.333 and a running-statistics update factor of 0.05. The raw norm is stored for secondary analysis; no direct causal relationship between norm and intrinsic dimension is assumed.
+
+\subsection{Ambient, intrinsic and effective dimension}
+The ambient dimension $D$ is the number of coordinates. Intrinsic dimension describes the local number of parameters needed to characterize the support of an idealized distribution. If a neighborhood can be parameterized by a smooth map $\phi:U\subset\R^m\to\R^D$ with Jacobian of rank $m$, then its local tangent geometry has dimension $m$. Real embeddings may instead form noisy, multimodal distributions with scale-dependent effective dimensions, so a single estimate is a summary rather than proof of a smooth manifold.
+
+Consider a covariance matrix with eigenvalues $\lambda_1\ge\cdots\ge\lambda_D\ge0$. The participation ratio is
+\begin{equation}
+ d_{\mathrm{PR}}=\frac{(\sum_{j=1}^{D}\lambda_j)^2}{\sum_{j=1}^{D}\lambda_j^2}.
+ \label{eq:pr}
+\end{equation}
+For nonzero total variance, $1\le d_{\mathrm{PR}}\le D$. Equal positive eigenvalues in an $r$-dimensional subspace produce $d_{\mathrm{PR}}=r$; uneven spectra yield a smaller value than the rank. The ratio is unchanged by uniform rescaling of the covariance. It measures the dispersion of variance across linear directions, not the dimension of a nonlinear manifold. For example, observations along a sufficiently sampled curved one-dimensional path may have a covariance matrix of rank greater than one.
+
+\subsection{TwoNN and maximum likelihood estimation}
+Let $r_{i,j}$ be the distance from $z_i$ to its $j$-th nearest distinct neighbor. TwoNN uses the ratio $\mu_i=r_{i,2}/r_{i,1}$, excluding zero-distance degeneracies according to a recorded rule. Under a locally homogeneous sampling model in dimension $m$,
+\begin{equation}
+ P(\mu_i\le u)=1-u^{-m},\qquad u\ge1.
+\end{equation}
+Taking logarithms yields $-\log(1-F(u))=m\log u$. Thus the slope of the empirical transformed cumulative distribution supplies a dimension estimate \cite{facco2017}. The pilot estimates the slope by least squares through the origin after discarding the largest 10\% of the ratios.
+
+A complementary local maximum likelihood estimate uses $k$ neighbor distances. One form of the estimator is
+\begin{equation}
+ \widehat m_k(z_i)=\left[\frac{1}{k-1}\sum_{j=1}^{k-1}\log\frac{r_{i,k}}{r_{i,j}}\right]^{-1}.
+ \label{eq:mle}
+\end{equation}
+This expression follows from the local constant-density model in \cite{levina2004}; variants use bias correction and different aggregation of local statistics. The implementation uses the bias-corrected numerator $k-2$ and averages the valid local estimates over the sampled observations. Both approaches may be sensitive to duplicates, approximate neighbor errors, sample size, and identity-dependent sampling density. The pilot compares fixed-size fitting subsamples and three choices of neighborhood size.
+
+\subsection{Principal component analysis}
+For a fitting set of $n$ vectors with mean $\mu$, define the centered matrix $X_c$ and covariance $C=X_c^\top X_c/(n-1)$. PCA solves
+\begin{equation}
+ \max_{W\in\R^{D\times d},\ W^\top W=I_d}\operatorname{tr}(W^\top C W).
+\end{equation}
+The maximizing columns are the eigenvectors associated with the $d$ largest eigenvalues. To see this, write $C=V\Lambda V^\top$. The objective becomes $\sum_j\lambda_j a_j$, where $a_j$ is the squared norm of row $j$ of $V^\top W$, $0\le a_j\le1$, and $\sum_j a_j=d$. Selecting the leading eigenvectors achieves the upper bound $\sum_{j=1}^d\lambda_j$.
+
+For a new sample the coordinates and reconstruction are
+\begin{align}
+ y&=W^\top(z-\mu),\\
+ \widetilde z&=\mu+Wy.
+\end{align}
+The mean squared reconstruction error averaged over the fitting observations is $(n-1)\sum_{j>d}\lambda_j/n$. Retained variance is quantified through
+\begin{equation}
+ V(d)=\frac{\sum_{j=1}^d\lambda_j}{\sum_{j=1}^D\lambda_j}.
+\end{equation}
+Because the projection is orthogonal, the squared distance between projected observations cannot exceed their original squared distance; the omitted contribution equals the squared norm of the difference in the discarded subspace. This result applies to Euclidean distances in the unwhitened coordinates, not automatically to cosine similarity after renormalization. The dominant components also need not be the most identity-discriminative directions.
+
+\subsection{Uniform manifold approximation and projection}
+UMAP constructs a neighborhood graph in the original space and optimizes coordinates in a reduced space \cite{mcinnes2018}. For an observation $z_i$, let $\mathcal N_k(i)$ be its reference neighbors. Local offset $\rho_i$ and scale $\sigma_i$ define a directed membership:
+\begin{equation}
+ p_{j|i}=\begin{cases}
+ \exp\left[-\max(0,\dist(z_i,z_j)-\rho_i)/\sigma_i\right],&j\in\mathcal N_k(i),\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The scale is chosen to meet the neighborhood membership target (approximately $\log_2 k$ in the usual construction). The adaptive scale mitigates differences in sampling density. Directed memberships become symmetric through the fuzzy union
+\begin{equation}
+ p_{ij}=p_{j|i}+p_{i|j}-p_{j|i}p_{i|j}.
+\end{equation}
+These are edge membership weights, not a normalized probability distribution over all pairs. In the reduced domain the affinity is modeled as
+\begin{equation}
+ q_{ij}=\frac{1}{1+a\norm{y_i-y_j}^{2b}},
+\end{equation}
+where positive parameters $a,b$ are determined by the embedding configuration. The idealized objective compares memberships using fuzzy cross-entropy:
+\begin{equation}
+ \mathcal C=\sum_{i<j}\left[p_{ij}\log\frac{p_{ij}}{q_{ij}}+
+ (1-p_{ij})\log\frac{1-p_{ij}}{1-q_{ij}}\right].
+\end{equation}
+Terms are interpreted by continuity at zero probabilities. The terms depending only on $p_{ij}$ do not affect optimization. Positive edges encourage attraction; non-neighbor relationships encourage repulsion. Practical implementations approximate the computation with edge sampling and negative sampling.
+
+Parameters including neighborhood size and minimum distance change the notion of local structure and the compactness of the learned map. UMAP does not guarantee preservation of global distance ratios, convexity, density, or angular identity margins. Accordingly, proximity in a low-dimensional visualization is not sufficient evidence of faithful recognition geometry.
+
+\subsection{Generalization and out-of-sample transformation}
+For PCA, $W$ and $\mu$ directly define a mapping independent of the original fitting observations. Standard UMAP learns coordinates associated with the fitting set; new samples are embedded by finding reference neighbors, obtaining an initialization based on their memberships, and carrying out local optimization with respect to the reference \cite{umaptransform}. The two methods thus have different inference and storage requirements.
+
+This distinction motivates an inductive protocol: all parameters and reference data are learned without evaluation samples. A test set must not be embedded jointly with training or validation data by refitting UMAP. Fitting a separate UMAP on the test set would produce incomparable coordinate systems and would answer a different, transductive question.
+
+\subsection{Measuring preservation and discriminability}
+Let $N_X^k(i)$ and $N_Y^k(i)$ contain the $k$ nearest neighbors of observation $i$ in the original and reduced spaces, respectively. Neighborhood overlap is
+\begin{equation}
+ O(k)=\frac1{nk}\sum_{i=1}^n |N_X^k(i)\cap N_Y^k(i)|.
+\end{equation}
+Trustworthiness penalizes extraneous projected neighbors based on their original ranks \cite{venna2001}:
+\begin{equation}
+ T(k)=1-\frac{2}{nk(2n-3k-1)}
+ \sum_i\sum_{j\in N_Y^k(i)\setminus N_X^k(i)}(r_X(i,j)-k).
+\end{equation}
+Continuity exchanges the roles of $X$ and $Y$, penalizing original neighbors that were lost. These measures were computed for $k\in\{5,10,20\}$ on identical evaluation samples, with ties ordered by sample index.
+
+For global geometry, the Spearman correlation of matched pairwise distances measures preservation of their order. A complementary scale-adjusted distortion is defined in this study as
+\begin{equation}
+ S=\sqrt{\frac{\sum_{(i,j)\in P}(d_X(i,j)-\alpha d_Y(i,j))^2}
+ {\sum_{(i,j)\in P}d_X(i,j)^2}},\quad
+ \alpha=\frac{\sum_P d_X(i,j)d_Y(i,j)}{\sum_P d_Y(i,j)^2}.
+\end{equation}
+Here $P$ is a fixed sample of distinct unordered pairs and $\alpha$ removes a common scale difference. This is a descriptive geometry measure, not a learned correction applied to benchmark scoring. Degenerate denominators must be flagged.
+
+Identity separation is measured separately. For a labeled sample, let $a_i$ be its average distance to other observations of its identity and $b_i$ the smallest average distance to a different identity. Its silhouette is $(b_i-a_i)/\max(a_i,b_i)$ when defined. The evaluation also summarizes genuine and impostor distances using uniform pairs within each pair category. Separability measures do not replace evaluation of verification: the closest impostor pairs may still overlap genuine scores even when average class separation increases.
+
+\subsection{Verification metrics}
+For similarity score $s$ and threshold $t$, a pair is accepted when $s\ge t$. For distance-based scoring we use the negative distance to keep this convention. The false acceptance and true acceptance rates are
+\begin{align}
+ \FAR(t)&=\frac{\sum_{(i,j)\in P_-}\mathbf1[s_{ij}\ge t]}{|P_-|},\\
+ \TAR(t)&=\frac{\sum_{(i,j)\in P_+}\mathbf1[s_{ij}\ge t]}{|P_+|},
+\end{align}
+where $P_-$ and $P_+$ are the benchmark impostor and genuine pairs. The ROC curve traces the trade-off as the threshold varies. Equal error rate summarizes the intersection of false rejection and false acceptance, subject to interpolation conventions. At extreme FAR, the finite number of impostor comparisons and score ties constrain resolution; the analysis reports supported empirical operating points.
+
+\section{Proposed Method}
+\subsection{Overview}
+The protocol comprises supervised feature extraction, unsupervised dimensionality reduction and independent geometric and discriminative evaluation. The pilot and confirmatory comparisons used the same epoch 9 backbone, preprocessing and partition roles. Each representation was evaluated using cached embeddings.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\fboxsep}{7pt}
+\begin{minipage}{0.94\linewidth}
+\centering
+\fbox{\parbox{0.88\linewidth}{\centering Glint360K training identities $\rightarrow$ IResNet-50 + AdaFace\\Freeze checkpoint and preprocessing}}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{\parbox{0.88\linewidth}{\centering Extract raw and normalized 512-D embeddings\\Separate reducer fitting, validation and evaluation identities}}\\[3pt]
+$\downarrow$\\[3pt]
+\begin{tabular}{ccc}
+\fbox{\parbox{0.24\linewidth}{\centering Original\\512-D}}&
+\fbox{\parbox{0.24\linewidth}{\centering PCA\\linear}}&
+\fbox{\parbox{0.24\linewidth}{\centering UMAP\\nonlinear}}
+\end{tabular}\\[3pt]
+$\downarrow$\\[3pt]
+\fbox{\parbox{0.88\linewidth}{\centering E1: dimensionality \quad E2: geometry \quad E3: discrimination\\Independent evaluation and statistical analysis}}
+\end{minipage}
+\caption{Experimental workflow. The Glint360K identities used for fitting, validation and evaluation are disjoint.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Dataset and partition design}
+Glint360K \cite{an2021} was partitioned by identity before training. The local index contained 360,232 identities and 17,091,657 images. The backbone training split comprised 357,232 identities and 16,950,294 images. Table~\ref{tab:splits} records the available partitions and the image counts used in each stage.
+
+The confirmatory fitting pool excluded every image that had appeared in the initial or expanded pilot fitting pools. The 45,000-image pool was sampled once without replacement, and each seed drew 30,000 images from that pool. Confirmatory validation and classification each used identities absent from the corresponding partitions of both pilots. The validation set comprised 105 identities and 479 images. The held-out classification set comprised 110 identities and 483 images. It retained one indexed gallery image per person and up to five probe images, yielding 373 probes.
+
+\begin{table}[htbp]
+\centering
+\caption{Glint360K partition sizes and the two analysis stages. The fitting pools supply 10,000 images per expanded-pilot seed and 30,000 per confirmatory seed.}
+\label{tab:splits}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Role & Partition identities & Partition images & Pilot images & Confirm. images\\
+\midrule
+Backbone training & 357,232 & 16,950,294 & -- & --\\
+Reducer fitting & 2,000 & 96,492 & 12,000 & 45,000\\
+Validation & 500 & 24,914 & 2,100 & 479\\
+Geometry and classification & 500 & 19,957 & 2,100 & 483\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The Glint360K fitting, validation and evaluation subsets share no indexed identities or samples. LFW and IJB-C use their supplied benchmark pair lists \cite{huang2007,maze2018}. Potential identity overlap across source datasets remains a limitation. The verified identity disjointness applies to the indexed Glint360K partitions.
+
+\subsection{Feature extraction and preprocessing}
+The backbone was trained from scratch using AdaFace and native Partial FC. The epoch 9 checkpoint records 595,908 training steps, a batch size of 256, stochastic gradient descent with momentum 0.9 and weight decay $5\times10^{-4}$. The learning rate started at 0.1 and decayed by a factor of 0.1 at configured milestones 8, 12 and 18. Training used backbone BF16 autocast and a horizontal flip probability of 0.5. The head sampled 10\% of class centers, with configured lower and upper bounds of 20,000 and 40,000.
+
+During extraction, the frozen network ran in evaluation mode with FP32 inference and gradient computation disabled. Aligned RGB pixels were scaled by $(p-127.5)/127.5$. IJB-C alignment used the supplied five landmarks. Original and horizontally flipped descriptors were extracted separately. For the image-level analysis their sum was L2-normalized. Raw features, original norms and sample records were kept in private artifacts linked to the checkpoint and partition manifests.
+
+\subsection{Matched reductions}
+PCA and unsupervised UMAP were fitted at $d\in\{16,32,64,128,256\}$. PCA used centered full SVD without whitening. UMAP used Euclidean distance on normalized inputs, random initialization, one worker and transform seed 42. Six combinations of neighborhood size (15, 30, 50) and minimum distance (0.1, 0.3) were compared at 32 dimensions using Glint360K validation trustworthiness at $k=10$. The selected configuration used 50 neighbors and minimum distance 0.3. Its validation trustworthiness was 0.752, compared with 0.688 for the 15-neighbor, 0.1 configuration. The selected settings were held constant for the dimensionality sweep. The selected configuration was carried into confirmation. For each seed, PCA and UMAP used the same fitting images within each stage. Both methods applied the fitted transform to independent samples.
+
+\subsection{Geometry and verification protocols}
+Confirmatory geometry used the same 483 evaluation images in every representation and sampled 50,000 unordered pairs per seed to assess global distances. For the gallery/probe task, the $k$-NN neighborhood size and distance were selected on Glint360K validation. Balanced accuracy averages the per-identity recall and is the primary classification metric because identities contribute different numbers of probes. The LFW confirmation was a secondary comparison at 128 and 512 dimensions. It reused the 6,000 benchmark pairs from the pilot and calibrated scoring on 942 genuine and 942 impostor pairs from the confirmatory Glint360K validation subset. The 512-dimensional representation was also evaluated under the official ten-fold LFW protocol.
+
+A descriptive extension evaluated the ordered CFP-FP \cite{sengupta2016cfp} and AgeDB-30 \cite{moschoglou2017agedb} verification pairs with the same frozen checkpoint and confirmatory PCA and UMAP artifacts at all five dimensions, plus a 512D reference. Scoring and thresholds were calibrated per representation using the same 942 genuine and 942 impostor Glint360K pairs as in LFW. The CFP-FP and AgeDB-30 pairs were reserved for evaluation. The 512D ten-fold benchmark results are reported separately in the appendix.
+
+IJB-C used five-point alignment and original plus horizontally flipped descriptors. The baseline multiplied the summed descriptor $v_i$ by the detector confidence $s_i$. For the pre-aggregation extension, image-level PCA and UMAP models at 128D and 256D were reused from the three Glint360K fitting seeds. Given the fitted transform $R_d$, each image contributed
+\[
+z_i=s_i\lVert v_i\rVert_2 R_d\!\left(v_i/\lVert v_i\rVert_2\right).
+\]
+The explicit norm factor preserves the image weight in the reference aggregation while the transform receives the normalized input used for fitting. Reduced coordinates were averaged within each media and summed across media per template, followed by template L2 normalization. All variants used the same official 1:1 pairs and cosine similarity, fixed before scoring. We report empirical ROC operating points using the largest TAR with observed FAR at or below each target. These points characterize the benchmark curve. A deployment threshold would require separate calibration data.
+
+\section{Experiments and Results}
+\subsection{Experimental configuration}
+The pilot established the fitting and scoring procedure. The confirmatory round fixed the configuration before evaluating the remaining Glint360K identities. Both stages used seeds 42, 43 and 44, with the same epoch 9 checkpoint for all comparisons of reduced and original image descriptors.
+
+\begin{table}[htbp]
+\centering
+\caption{Configuration shared across the image-level experiments unless explicitly indicated.}
+\label{tab:config}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Component & Configuration\\
+\midrule
+Backbone and objective & IResNet-50, AdaFace, native Partial FC\\
+Training data & Glint360K training partition\\
+Frozen checkpoint & Epoch 9, global step 595,908\\
+Hardware & Intel Core i9-14900K and NVIDIA GeForce RTX 4090\\
+Extraction environment & Python 3.12.14, PyTorch 2.14.1+cu130, CUDA 13.0\\
+Reduction environment & NumPy 2.5.4, SciPy 1.18.1, scikit-learn 1.9.1, UMAP-learn 0.6.0\\
+Match conditions & 16, 32, 64, 128 and 256 dimensions, with the original 512D baseline\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{E1. Intrinsic and effective dimensionality}
+Table~\ref{tab:intrinsic} compares the expanded pilot and confirmation. TwoNN changed from 9.92 to 7.49. Confirmatory maximum likelihood estimates varied from 12.00 to 14.74 across the chosen neighborhood sizes. The participation ratio changed from 172.99 to 174.94. The local estimates varied with the fitting sample and neighborhood scale, while the covariance-based effective dimension varied less across these two samples. The change in sample size accompanied a change in the images sampled, so this comparison cannot isolate a sample-size effect.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimensionality estimates as mean and sample standard deviation across three seeds. The expanded pilot uses 10,000 embeddings per seed and confirmation uses 30,000.}
+\label{tab:intrinsic}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Estimator & Expanded pilot & Confirmation\\
+\midrule
+TwoNN & 9.92 $\pm$ 0.05 & 7.49 $\pm$ 0.08\\
+MLE ($k=5$) & 14.18 $\pm$ 0.05 & 14.74 $\pm$ 0.04\\
+MLE ($k=10$) & 13.09 $\pm$ 0.02 & 13.35 $\pm$ 0.03\\
+MLE ($k=20$) & 13.40 $\pm$ 0.01 & 12.00 $\pm$ 0.06\\
+Participation ratio & 172.99 $\pm$ 0.10 & 174.94 $\pm$ 0.25\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/confirmatory_spectrum.pdf}
+\caption{Covariance spectra and cumulative explained variance across the two fitting stages. Each line is the seed mean and each band spans the observed seed range.}
+\label{fig:spectrum}
+\end{figure}
+
+In confirmation, 64, 128 and 256 principal components retained 49.65\%, 74.72\% and 99.13\% of variance, respectively (Figure~\ref{fig:spectrum}). The gap between the local estimates and the number of directions needed to retain most linear variance motivates measuring discriminative utility directly.
+
+\subsection{E2. Geometric preservation}
+PCA exceeded the tested UMAP configuration in both trustworthiness and Spearman distance correlation at every matched dimension on the new Glint360K evaluation identities. At 128 dimensions, PCA achieved trustworthiness of 0.984 and Spearman correlation of 0.802. UMAP achieved 0.710 and 0.068, respectively. The geometry results reproduce the ordering seen in the pilot on a new set of identities and with three times as many fitting embeddings per seed. The hypothesized local advantage of UMAP was absent under this out-of-sample protocol.
+
+\begin{table}[htbp]
+\centering
+\caption{Confirmatory geometry on 483 images from 110 previously unused Glint360K evaluation identities. Trustworthiness, continuity and overlap use $k=10$. Values are mean and sample standard deviation across seeds.}
+\label{tab:geometry}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method & $d$ & Trustworthiness & Continuity & Overlap & Spearman & Silhouette\\
+\midrule
+Original & 512 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.358 $\pm$ 0.000\\
+PCA & 16 & 0.820 $\pm$ 0.001 & 0.838 $\pm$ 0.000 & 0.345 $\pm$ 0.001 & 0.327 $\pm$ 0.005 & 0.202 $\pm$ 0.001\\
+UMAP & 16 & 0.706 $\pm$ 0.007 & 0.731 $\pm$ 0.003 & 0.237 $\pm$ 0.004 & 0.070 $\pm$ 0.005 & -0.032 $\pm$ 0.011\\
+PCA & 32 & 0.889 $\pm$ 0.001 & 0.896 $\pm$ 0.000 & 0.447 $\pm$ 0.001 & 0.452 $\pm$ 0.002 & 0.286 $\pm$ 0.001\\
+UMAP & 32 & 0.705 $\pm$ 0.008 & 0.731 $\pm$ 0.002 & 0.239 $\pm$ 0.003 & 0.070 $\pm$ 0.003 & -0.025 $\pm$ 0.008\\
+PCA & 64 & 0.941 $\pm$ 0.001 & 0.947 $\pm$ 0.000 & 0.522 $\pm$ 0.003 & 0.601 $\pm$ 0.003 & 0.328 $\pm$ 0.001\\
+UMAP & 64 & 0.706 $\pm$ 0.006 & 0.731 $\pm$ 0.001 & 0.239 $\pm$ 0.001 & 0.069 $\pm$ 0.006 & -0.023 $\pm$ 0.006\\
+PCA & 128 & 0.984 $\pm$ 0.000 & 0.988 $\pm$ 0.000 & 0.673 $\pm$ 0.001 & 0.802 $\pm$ 0.001 & 0.356 $\pm$ 0.000\\
+UMAP & 128 & 0.710 $\pm$ 0.009 & 0.731 $\pm$ 0.004 & 0.243 $\pm$ 0.003 & 0.068 $\pm$ 0.008 & -0.022 $\pm$ 0.003\\
+PCA & 256 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.967 $\pm$ 0.000 & 0.998 $\pm$ 0.000 & 0.358 $\pm$ 0.000\\
+UMAP & 256 & 0.708 $\pm$ 0.003 & 0.723 $\pm$ 0.001 & 0.238 $\pm$ 0.001 & 0.066 $\pm$ 0.003 & -0.020 $\pm$ 0.015\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/confirmatory_geometry.pdf}
+\caption{Confirmatory neighborhood preservation and rank correlation of pairwise distances. Points show the mean across seeds and bars denote one sample standard deviation.}
+\label{fig:geometry-results}
+\end{figure}
+
+Trustworthiness and continuity remained close to one for PCA at 128 dimensions, while the average exact overlap of the ten nearest neighbors was lower. The rank-weighted measures therefore reflect relatively small neighborhood displacements even where the exact top-$k$ membership changes. Reporting them together distinguishes severe neighborhood distortion from swaps near the neighborhood boundary.
+
+\subsection{E3. Discriminative preservation}
+The original representation correctly classified all 373 Glint360K probes in the confirmatory gallery. At 128 dimensions, PCA achieved 99.58\% balanced accuracy and UMAP achieved 42.76\%. The primary paired contrast was 56.81 percentage points, with a 95\% identity-bootstrap interval of 51.08 to 62.58 points (Figure~\ref{fig:recognition}). The ordering favored PCA at every dimension in Table~\ref{tab:recognition}. The estimate is conditional on the fitted representations and the indexed gallery.
+
+\begin{table}[htbp]
+\centering
+\caption{Confirmatory Glint360K classification with 110 gallery images and 373 probes. Values are percentages with sample standard deviations in percentage points.}
+\label{tab:recognition}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & $d$ & Balanced accuracy & Accuracy & Macro-F1\\
+\midrule
+Original & 512 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00\\
+PCA & 16 & 70.96 $\pm$ 1.58 & 68.99 $\pm$ 1.38 & 66.53 $\pm$ 1.89\\
+UMAP & 16 & 40.76 $\pm$ 1.82 & 39.95 $\pm$ 1.67 & 36.04 $\pm$ 1.90\\
+PCA & 32 & 91.20 $\pm$ 1.07 & 90.44 $\pm$ 1.38 & 90.01 $\pm$ 1.11\\
+UMAP & 32 & 42.73 $\pm$ 0.30 & 42.00 $\pm$ 0.15 & 38.58 $\pm$ 0.18\\
+PCA & 64 & 98.26 $\pm$ 0.25 & 97.50 $\pm$ 0.31 & 97.70 $\pm$ 0.19\\
+UMAP & 64 & 41.14 $\pm$ 1.57 & 40.13 $\pm$ 1.88 & 36.72 $\pm$ 1.76\\
+PCA & 128 & 99.58 $\pm$ 0.10 & 99.37 $\pm$ 0.15 & 99.44 $\pm$ 0.16\\
+UMAP & 128 & 42.76 $\pm$ 1.66 & 41.73 $\pm$ 1.64 & 38.12 $\pm$ 2.12\\
+PCA & 256 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00\\
+UMAP & 256 & 42.28 $\pm$ 0.65 & 41.20 $\pm$ 1.48 & 37.96 $\pm$ 1.64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/confirmatory_classification.pdf}
+\caption{Balanced accuracy across dimensions and the pre-specified PCA--UMAP contrast at 128 dimensions. The left panel shows one sample standard deviation across seeds. The right panel shows the paired 95\% percentile interval across 5,000 identity resamples.}
+\label{fig:recognition}
+\end{figure}
+
+The secondary LFW analysis reused the benchmark pairs from the pilot and recalibrated the thresholds on the confirmatory Glint360K validation pairs. PCA at 128 dimensions achieved 99.41\% compared with 99.73\% in the original space, a decrease of 0.32 percentage points (Table~\ref{tab:lfw-confirm}). The original descriptor's official ten-fold LFW accuracy was 99.65\%, with a fold standard deviation of 0.30 percentage points. The full five-dimensional LFW sweep from the expanded pilot is provided in Table~\ref{tab:lfw-pilot}.
+
+\begin{table}[htbp]
+\centering
+\caption{Secondary LFW analysis at 128D and 512D. Accuracy uses scoring and thresholds calibrated on Glint360K. Values are percentages with sample standard deviations in percentage points.}
+\label{tab:lfw-confirm}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & $d$ & LFW accuracy & ROC-AUC & EER\\
+\midrule
+Original & 512 & 99.73 $\pm$ 0.00 & 99.92 $\pm$ 0.00 & 0.27 $\pm$ 0.00\\
+PCA & 128 & 99.41 $\pm$ 0.49 & 99.86 $\pm$ 0.02 & 0.41 $\pm$ 0.08\\
+UMAP & 128 & 77.56 $\pm$ 0.70 & 87.09 $\pm$ 0.38 & 21.63 $\pm$ 0.64\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification across pose and age benchmarks}
+The frontal-to-profile CFP-FP protocol included 3,500 genuine and 3,500 impostor pairs. AgeDB-30 included 3,000 of each, with the genuine protocol targeting a 30-year age gap. PCA at 128 dimensions achieved 94.46\% and 96.08\% accuracy on CFP-FP and AgeDB-30, respectively, compared with 95.93\% and 96.95\% at 512 dimensions. The 128D PCA changes relative to the original were -1.47 percentage points on CFP-FP and -0.87 percentage points on AgeDB-30. PCA at 256 dimensions reached 96.04\% and 97.06\% fixed-threshold accuracy, respectively. Its ROC-AUC was 99.26\% and 98.92\%, compared with 99.39\% and 98.88\% in the original space. PCA achieved higher accuracy than the tested UMAP configuration at every matched dimension on both benchmarks. The original ten-fold baseline reproduced the previously recorded 97.30\% on CFP-FP and 96.88\% on AgeDB-30. Table~\ref{tab:pose-age} and Figure~\ref{fig:pose-age} use thresholds calibrated on Glint360K. At FAR $10^{-3}$ or lower, neither benchmark provides the 10,000 or more impostor comparisons required by the reporting rule. The cross-benchmark results therefore emphasize accuracy, ROC-AUC and EER.
+
+\begin{table}[htbp]
+\centering
+\caption{Descriptive CFP-FP and AgeDB-30 verification results on ordered benchmark pairs. Accuracy is reported as mean $\pm$ sample standard deviation across three fitting seeds, using Glint360K calibration. ROC-AUC and EER are seed means. Units are percentages, with dispersion in percentage points.}
+\label{tab:pose-age}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{CFP-FP} & \multicolumn{3}{c}{AgeDB-30}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Method & $d$ & Accuracy & ROC-AUC & EER & Accuracy & ROC-AUC & EER\\
+\midrule
+Original & 512 & 95.93 $\pm$ 0.00 & 99.39 & 2.74 & 96.95 $\pm$ 0.00 & 98.88 & 3.40\\
+PCA & 16 & 78.58 $\pm$ 0.23 & 89.65 & 17.99 & 82.72 $\pm$ 0.22 & 92.48 & 15.28\\
+PCA & 32 & 86.78 $\pm$ 0.41 & 95.37 & 11.01 & 89.81 $\pm$ 0.08 & 96.57 & 9.63\\
+PCA & 64 & 90.99 $\pm$ 0.68 & 97.97 & 6.73 & 93.67 $\pm$ 0.32 & 98.24 & 5.70\\
+PCA & 128 & 94.46 $\pm$ 0.59 & 98.90 & 4.61 & 96.08 $\pm$ 0.34 & 98.87 & 3.74\\
+PCA & 256 & 96.04 $\pm$ 0.03 & 99.26 & 2.80 & 97.06 $\pm$ 0.01 & 98.92 & 3.34\\
+UMAP & 16 & 69.20 $\pm$ 1.01 & 83.24 & 24.62 & 66.64 $\pm$ 0.64 & 77.54 & 30.63\\
+UMAP & 32 & 69.56 $\pm$ 1.41 & 83.23 & 25.06 & 66.78 $\pm$ 0.84 & 77.63 & 30.42\\
+UMAP & 64 & 69.50 $\pm$ 0.94 & 83.02 & 25.06 & 66.69 $\pm$ 0.66 & 77.52 & 30.58\\
+UMAP & 128 & 68.73 $\pm$ 1.17 & 82.82 & 25.23 & 66.17 $\pm$ 0.56 & 77.36 & 30.67\\
+UMAP & 256 & 68.11 $\pm$ 1.60 & 81.43 & 26.42 & 66.12 $\pm$ 1.04 & 76.89 & 30.74\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/cfpfp_agedb30_accuracy.pdf}
+\caption{Fixed-threshold verification accuracy across target dimensions. Error bars show one sample standard deviation across the three fitting seeds, and horizontal lines show the original 512D results under the same external calibration rule.}
+\label{fig:pose-age}
+\end{figure}
+
+\subsection{IJB-C verification after image-level reduction}
+The reduction extension used 469,375 image rows, aggregated into 23,124 templates. Each representation was evaluated on the same 19,557 genuine and 15,638,932 impostor comparisons. Recomputing the epoch 9 reference reproduced the previous 512D ROC-AUC, EER and all four operating points. On IJB-C at a false acceptance rate of $10^{-6}$, PCA before template aggregation reached true acceptance rates of 84.54\% at 128D and 85.38\% at 256D, compared with 83.47\% for the original 512D templates. The PCA differences relative to the original at this operating point were +1.06 and +1.91 percentage points at 128D and 256D, respectively. The corresponding 128D and 256D UMAP results were 0.43\% and 0.33\%, respectively. The direction of the PCA difference depends on the operating point. The test pairs recur across fitting seeds and can share templates. The reported variation is across fitted reducers on the same trial list. At the strictest operating point, at most 15 false accepts are permitted, so these results provide descriptive operating-point comparisons.
+
+\begin{table}[htbp]
+\centering
+\caption{IJB-C 1:1 verification with projection before media and template aggregation. TAR is reported as mean $\pm$ sample standard deviation across three fitting seeds, with the fixed original baseline shown once. ROC-AUC and EER are means for the reduced methods. All values are percentages with dispersion in percentage points.}
+\label{tab:ijbc-reduced}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{TAR at target FAR} & & \\
+\cmidrule(lr){3-6}
+Method & $d$ & $10^{-6}$ & $10^{-5}$ & $10^{-4}$ & $10^{-3}$ & ROC-AUC & EER\\
+\midrule
+Original & 512 & 83.47 & 91.44 & 94.87 & 96.95 & 99.65 & 1.50\\
+PCA & 128 & 84.54 $\pm$ 0.03 & 90.54 $\pm$ 0.05 & 94.35 $\pm$ 0.03 & 96.40 $\pm$ 0.02 & 99.54 & 1.87\\
+PCA & 256 & 85.38 $\pm$ 0.03 & 91.88 $\pm$ 0.01 & 94.98 $\pm$ 0.01 & 96.92 $\pm$ 0.00 & 99.64 & 1.48\\
+UMAP & 128 & 0.43 $\pm$ 0.14 & 1.76 $\pm$ 0.12 & 8.10 $\pm$ 0.35 & 26.14 $\pm$ 0.55 & 93.33 & 14.43\\
+UMAP & 256 & 0.33 $\pm$ 0.05 & 1.57 $\pm$ 0.13 & 7.71 $\pm$ 0.27 & 26.04 $\pm$ 0.64 & 92.59 & 15.15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ijbc_image_reduction_roc.pdf}
+\caption{IJB-C ROC curves with reduction applied to images before aggregation. Solid lines show the mean empirical TAR on a common FAR grid. Shaded bands show one sample standard deviation across the three fitting seeds. Both panels show the same 512D reference and use different vertical scales.}
+\label{fig:ijbc-reduced}
+\end{figure}
+
+\subsection{Supplementary IJB-C checkpoint comparison}
+The IJB-C run used 19,557 genuine and 15,638,932 impostor comparisons. The main reduction backbone at epoch 9 achieved 99.654\% ROC-AUC and 1.500\% EER. An additional epoch 10 checkpoint was selected from the resumed training run using the Glint360K validation TAR at FAR $10^{-3}$, with EER breaking the tie with epoch 11. Under the same IJB-C protocol, epoch 10 reached 83.57\% TAR at target FAR $10^{-6}$, compared with 83.47\% for epoch 9. Both produced 15 false accepts at that point. Epoch 10 rejected 19 fewer genuine pairs there, while ROC-AUC decreased to 99.614\% and EER increased to 1.524\%. The epoch 10 comparison is supplementary. The dimensionality-reduction results all use epoch 9.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired original-dimensional IJB-C checkpoint comparison. Differences are in percentage points. The two lowest FAR targets yield matching observed FAR values between epochs.}
+\label{tab:ijbc}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Target FAR & TAR 9 (\%) & TAR 10 (\%) & Change & False accepts 9 & False accepts 10\\
+\midrule
+$10^{-6}$ & 83.47 & 83.57 & +0.10 & 15 & 15\\
+$10^{-5}$ & 91.44 & 91.95 & +0.51 & 156 & 156\\
+$10^{-4}$ & 94.87 & 95.11 & +0.24 & 1560 & 1558\\
+$10^{-3}$ & 96.95 & 96.94 & -0.01 & 15630 & 15535\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/confirmatory_roc.pdf}
+\caption{Empirical ROC curves for LFW at seed 42 and for the two original-dimensional IJB-C checkpoints. IJB-C markers show the reported operating points.}
+\label{fig:roc-results}
+\end{figure}
+
+\subsection{Statistical analysis and computational costs}
+Each pair of confirmatory fitting draws shared approximately 20,000 of 30,000 images. Across-seed standard deviations describe this particular resampling design. For the primary contrast, the per-identity difference in recall was averaged over seeds and the 110 identities were sampled with replacement in 5,000 paired bootstrap replicates. The percentile interval quantifies variation across evaluation identities conditional on the fitted models and gallery. Repeated benchmark pairs can share individuals or templates, so the count of false accepts gives empirical FAR resolution. Population-level uncertainty requires accounting for that dependence.
+
+Extraction took 59.0 seconds across 45,962 Glint360K image rows with flip inference, excluding checkpoint loading, and used 847 MiB peak allocated CUDA memory. In the confirmatory CPU workflows, geometry took 14.1--14.4 seconds per seed, classification took 24.1--24.7 seconds and partial-sweep LFW evaluation took 25.7--26.8 seconds. Peak resident memory across these workflows and the intrinsic-dimension estimates was about 1.43 GiB. These measurements include the corresponding evaluation operations under concurrent execution. The pose and age extension took 114.7--136.8 seconds per benchmark and seed under three concurrent CPU workflows, with peak resident memory of up to 1.73 GiB per process. The IJB-C extension started from cached embeddings. Mean time per seed and width ranged from 11.9 to 23.7 seconds for PCA and from 22.9 to 23.8 minutes for UMAP, including projection, aggregation and pair scoring under concurrent execution. Isolated deployment timing would require a separate benchmark.
+
+A Float32 vector requires $4d$ bytes before metadata and indexing. PCA at 128 dimensions reduces descriptor storage from 2,048 to 512 bytes. PCA also stores a mean and projection matrix, while UMAP retains reference structures needed for out-of-sample projection.
+
+\subsection{Threats to validity and reporting}
+The results apply to one frozen backbone, the tested Glint360K partitions and the selected UMAP configuration. Confirmatory identities broaden support for the observed result within that protocol. The 110-identity sample does not establish performance for the full Glint360K population. The LFW, CFP-FP, AgeDB-30 and IJB-C pair lists were kept separate from reducer fitting and scoring calibration. The pose and age extension reuses the frozen confirmatory artifacts and provides descriptive evidence across these protocols. Cross-dataset identity overlap with backbone training remains possible, and the LFW pairs were examined during the pilot. The IJB-C reduction results apply to image projection followed by template pooling. Template-first reduction requires compatible independent fitting templates. The local IJB-B and IJB-C sets share images. Cosine scoring after aggregation was fixed for comparability. The results depend on the tested projection, weighting and scoring recipe.
+
+\section{Conclusions}
+The local dimension estimates for the tested embeddings were much smaller than the ambient dimension and differed between fitting samples and neighborhood scales. The covariance participation ratio remained much higher (RQ1). On new Glint360K evaluation identities, PCA preserved local neighborhoods and global distance ordering better than the tested UMAP configuration at every matched dimension (RQ2). At 128 dimensions, PCA retained 99.58\% balanced gallery/probe accuracy and reached LFW accuracy within 0.32 percentage points of the original 512D representation using independently calibrated thresholds (RQ3). The paired identity interval supports the advantage of PCA over the tested UMAP configuration for the primary 128D contrast. The 128D PCA changes relative to the original were -1.47 percentage points on CFP-FP and -0.87 percentage points on AgeDB-30. PCA achieved higher accuracy than the tested UMAP configuration at every matched dimension on both benchmarks. On IJB-C at a false acceptance rate of $10^{-6}$, PCA before template aggregation reached true acceptance rates of 84.54\% at 128D and 85.38\% at 256D, compared with 83.47\% for the original 512D templates. The corresponding 128D and 256D UMAP results were 0.43\% and 0.33\%, respectively. The effect of fitting and applying reductions directly to templates remains open.
+
+\section*{Statements and declarations}
+\subsection*{Funding}
+Funding information is pending author confirmation.
+\subsection*{Code availability}
+The implementation repository and its release information are described in Section~\ref{sec:reproducibility}.
+\subsection*{Data availability}
+Access to the datasets is subject to the original providers' terms and applicable authorizations; see Section~\ref{sec:reproducibility}.
+
+\section{Reproducibility}\label{sec:reproducibility}
+The research repository is \texttt{face-embedding-geometry}. The public URL remains subject to release approval. The LaTeX package includes the confirmatory configuration, a protocol record created before the evaluated runs, per-seed aggregate metrics and a provenance file. These records link the reported results to the software revision and epoch 9 checkpoint through checksums. The bundle also includes the pilot summaries, the paired IJB-C checkpoint comparison and the per-seed aggregate CFP-FP and AgeDB-30 metrics. The pose and age summary records the benchmark archive and calibration checksums, per-run timing and memory measurements, and the reproduced 512D ten-fold baselines. The IJB-C extension includes per-seed metrics, reducer checksums, run resources and the evaluator for cached embeddings.
+
+As a consistency check, the seed-42 intrinsic-dimension analysis was recomputed from the private fitting store. The estimated dimensions and covariance spectrum matched the recorded results within numerical tolerance. Re-evaluating the stored PCA and UMAP reducers for the three seeds also reproduced the paired classification contrast and both bootstrap interval endpoints.
+
+Biometric images, individual descriptors, identity mappings, fitted reducers with biometric reference vectors and restricted checkpoints remain in private storage. Access to IJB-C depends on a previously authorized copy because NIST discontinued distribution \cite{nistijb}. The repository includes synthetic-data checks for environments without the restricted benchmark data.
+
+\appendix
+\section{Pilot validation details}
+\subsection{Selecting the UMAP configuration}
+The tuning screen fitted each candidate at 32 dimensions using seed 42 and 10,000 embeddings from the Glint360K fitting partition. The 2,000 images in the validation geometry sample came from validation identities. The same records and neighborhood definition were used across the six candidates. Trustworthiness was the selection criterion, with neighborhood overlap as the first tie-breaker. Table~\ref{tab:umap-grid} gives all six results so that the chosen configuration can be interpreted in the context of the evaluated search.
+
+\begin{table}[htbp]
+\centering
+\caption{UMAP validation grid at 32 dimensions. Geometry metrics use $k=10$ on 2,000 held-out validation images.}
+\label{tab:umap-grid}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Neighbors & Minimum distance & Trustworthiness & Continuity & Overlap\\
+\midrule
+15 & 0.1 & 0.688 & 0.739 & 0.140\\
+15 & 0.3 & 0.701 & 0.756 & 0.154\\
+30 & 0.1 & 0.715 & 0.780 & 0.172\\
+30 & 0.3 & 0.732 & 0.801 & 0.188\\
+50 & 0.1 & 0.731 & 0.800 & 0.188\\
+50 & 0.3 & 0.752 & 0.819 & 0.213\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected UMAP fitted a wider neighborhood than its default baseline in this screen. Since the search was made at one dimension, it estimates which settings worked best for this pilot validation criterion. Scope for tuning separately at other dimensions remains a methodological choice for future comparisons.
+
+\subsection{Verification screen for candidate dimensions}
+The validation identities were assigned to five folds. A fold's evaluation pairs contain two observations from the fold, while candidate scoring and thresholds were calibrated on pairs whose endpoints were from the remaining folds. Cross-fold pairs involving a held-out identity were excluded from that fold's calibration. The table averages the resulting AUCs over the three seeds. The maximum loss column reports the largest paired reduction in AUC across seeds against the original 512-dimensional validation reference. The baseline mean AUC was 0.99998.
+
+\begin{table}[htbp]
+\centering
+\caption{Glint360K validation screen. A candidate is eligible when its maximum paired AUC loss is at most 0.20 percentage points.}
+\label{tab:validation-screen}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & $d$ & Mean AUC & Max. AUC loss (p.p.) & Eligible\\
+\midrule
+PCA & 16 & 0.97475 & 2.569 & No\\
+UMAP & 16 & 0.89587 & 10.732 & No\\
+PCA & 32 & 0.99411 & 0.599 & No\\
+UMAP & 32 & 0.89615 & 10.701 & No\\
+PCA & 64 & 0.99891 & 0.113 & Yes\\
+UMAP & 64 & 0.89582 & 10.771 & No\\
+PCA & 128 & 0.99981 & 0.017 & Yes\\
+UMAP & 128 & 0.89592 & 10.764 & No\\
+PCA & 256 & 0.99997 & 0.000 & Yes\\
+UMAP & 256 & 0.89567 & 10.723 & No\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+PCA at 64 dimensions was the first eligible candidate. PCA at 128 and 256 dimensions provide lower-loss alternatives with larger descriptors. The same 32-dimensional UMAP setting selected in the earlier geometry screen was used throughout. The validation screen addresses the image-level Glint360K protocol. The IJB-C image-level reduction uses 128D and 256D models in a separate descriptive comparison (Table~\ref{tab:ijbc-reduced}).
+
+\section{Supplementary benchmark and execution details}
+\subsection{Original verification benchmarks}
+The basic benchmark results in Table~\ref{tab:basic} characterize the frozen checkpoint. They use paired BIN inputs and the reference ten-fold squared-L2 threshold search on normalized, flip-fused features. The fold mean is reported as accuracy and the fold standard deviation as dispersion. The LFW accuracy column in Table~\ref{tab:recognition} instead uses thresholds calibrated on Glint360K validation, so those results can be compared across original and reduced representations under a common threshold-selection rule.
+
+\begin{table}[htbp]
+\centering
+\caption{Ten-fold verification accuracy at the original 512 dimensions. The standard deviation is across benchmark folds.}
+\label{tab:basic}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Benchmark & Pairs & Accuracy (\%) & Fold SD (p.p.)\\
+\midrule
+LFW & 6,000 & 99.65 & 0.30\\
+CFP-FP & 7,000 & 97.30 & 0.93\\
+AgeDB-30 & 6,000 & 96.88 & 0.76\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In LFW, the 6,000 test comparisons are evenly divided between genuine and impostor pairs. With 3,000 impostor comparisons the smallest positive empirical FAR is approximately $3.33\times10^{-4}$. A criterion requiring at least ten expected tail comparisons therefore excludes FAR $10^{-3}$ and stricter targets from the reported TAR estimates. IJB-C has a larger impostor set, yielding a resolution of approximately $6.39\times10^{-8}$. At target FAR $10^{-6}$ the original 512D IJB-C scores give 15 observed false accepts among 15,638,932 impostor comparisons. This figure describes the recorded protocol and leaves trial dependence relevant to uncertainty.
+
+\subsection{Resources for the dimensionality extension}
+Table~\ref{tab:resources} records per-process measurements from the extension to 128 and 256 dimensions. Geometry and classification reused the fixed image stores and included the original representation and PCA and UMAP at both new dimensions. The LFW process evaluated those representations together with the matching 16- and 64-dimensional reductions. The 32-dimensional LFW result came from the earlier expanded pilot. These measurements include loading artifacts, applying transforms and computing metrics in the corresponding workflow.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-seed elapsed time and maximum peak resident memory across the three extension runs.}
+\label{tab:resources}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Workflow & Elapsed range (s) & Peak RSS (MiB)\\
+\midrule
+Geometry extension & 30.9--31.4 & 948\\
+Classification extension & 39.3--41.0 & 1016\\
+LFW extension & 85.2--87.9 & 1096\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The LaTeX bundle includes \texttt{pilot\_epoch09\_metrics.csv} and \texttt{pilot\_epoch09\_ijbc.csv} for inspecting the results with their original precision. \texttt{pilot\_epoch09\_provenance.json} identifies the checkpoint and the source of the numerical results. This material supports (i) linking the baseline and all three seeds to the same model, (ii) distinguishing official LFW cross-validation from externally calibrated LFW accuracy, and (iii) tracing the reported IJB-C TAR values to the saved empirical ROC.
+
+\subsection{Full pilot sweep on LFW}
+The expanded pilot used the same five reduced dimensions and scored all LFW representations with the Glint360K calibration appropriate to that stage. The corresponding confirmatory analysis in Table~\ref{tab:lfw-confirm} fixed the comparison at 128D and used a different Glint360K validation sample.
+\begin{table}[htbp]
+\centering
+\caption{Full LFW sweep from the expanded pilot. All values are percentages with standard deviations in percentage points.}
+\label{tab:lfw-pilot}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & $d$ & LFW accuracy & ROC-AUC & EER\\
+\midrule
+Original & 512 & 99.75 $\pm$ 0.00 & 99.92 $\pm$ 0.00 & 0.27 $\pm$ 0.00\\
+PCA & 16 & 92.91 $\pm$ 0.25 & 98.49 $\pm$ 0.01 & 6.07 $\pm$ 0.18\\
+UMAP & 16 & 82.41 $\pm$ 0.27 & 90.23 $\pm$ 0.20 & 17.94 $\pm$ 0.15\\
+PCA & 32 & 97.01 $\pm$ 0.24 & 99.63 $\pm$ 0.00 & 2.21 $\pm$ 0.02\\
+UMAP & 32 & 82.28 $\pm$ 0.12 & 90.20 $\pm$ 0.17 & 18.04 $\pm$ 0.16\\
+PCA & 64 & 98.79 $\pm$ 0.06 & 99.82 $\pm$ 0.00 & 0.81 $\pm$ 0.02\\
+UMAP & 64 & 82.23 $\pm$ 0.50 & 90.18 $\pm$ 0.05 & 18.14 $\pm$ 0.05\\
+PCA & 128 & 99.54 $\pm$ 0.03 & 99.87 $\pm$ 0.00 & 0.34 $\pm$ 0.02\\
+UMAP & 128 & 82.29 $\pm$ 0.29 & 90.07 $\pm$ 0.13 & 18.09 $\pm$ 0.07\\
+PCA & 256 & 99.75 $\pm$ 0.00 & 99.92 $\pm$ 0.00 & 0.27 $\pm$ 0.00\\
+UMAP & 256 & 82.43 $\pm$ 0.35 & 90.22 $\pm$ 0.15 & 18.02 $\pm$ 0.40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\setlength{\bibsep}{0pt}
+\bibliography{main}
+
+\end{document}

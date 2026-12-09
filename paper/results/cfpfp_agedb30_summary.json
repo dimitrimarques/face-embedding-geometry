@@ -1,0 +1,859 @@
+{
+  "protocol": {
+    "timestamp_utc": "2026-12-09T14:08:09.289209+00:00",
+    "scope": "Descriptive benchmark extension with frozen confirmatory reducers",
+    "checkpoint_epoch": 9,
+    "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+    "reducers": [
+      "pca",
+      "umap"
+    ],
+    "dimensions": [
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "baseline_dimensions": 512,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "benchmark_sha256": {
+      "cfp_fp": "1618df863e8599cfe27e00045f436125f7792d3f2b8f9e51b47d99cc99e32b6e",
+      "agedb_30": "3220b30d2ce790f643d48f068c9da38ddb8f73f07a177a1878411c46478a7da8"
+    },
+    "ordered_pairs": {
+      "cfp_fp": 7000,
+      "agedb_30": 6000
+    },
+    "input_representation": "l2_normalized",
+    "horizontal_flip_fusion": true,
+    "provenance_sha256": {
+      "config.yaml": "6d124ac119453ff202579dae78d678ed5169a3e82ac83c931d7379be44adfd9d",
+      "protocol.json": "a864d6ea69a54bc0f2f01d962f199808511b90bc0b090c00f6c0ffbdbaeaa8bf",
+      "validation/manifest.json": "8b40bac26110fed28f0dac396bf9534415b4c1165d1ab1aa16d8fc3e0bbcdb40",
+      "validation-pairs.csv": "5ef6ad88385225d2a592b4fcdf5d3c9d6cb4df834fe3d85e552bfaed2d3b0d6b"
+    },
+    "project_revision": "28ee467329f40fec3b093900802ee7917aa34a9b"
+  },
+  "official_baselines": {
+    "cfp_fp": {
+      "cv_accuracy": 0.9730000000000001,
+      "cv_accuracy_std": 0.009333940699382632,
+      "cv_accuracy_by_fold": [
+        0.9657142857142857,
+        0.9571428571428572,
+        0.97,
+        0.9728571428571429,
+        0.9671428571428572,
+        0.9771428571428571,
+        0.9857142857142858,
+        0.9885714285714285,
+        0.98,
+        0.9657142857142857
+      ],
+      "cv_folds": 10,
+      "cv_protocol": "KFold(shuffle=False); squared L2 < threshold; grid arange(0,4,0.01); no PCA"
+    },
+    "agedb_30": {
+      "cv_accuracy": 0.9688333333333332,
+      "cv_accuracy_std": 0.007639444424243899,
+      "cv_accuracy_by_fold": [
+        0.965,
+        0.9733333333333334,
+        0.985,
+        0.9733333333333334,
+        0.96,
+        0.97,
+        0.9566666666666667,
+        0.97,
+        0.9633333333333334,
+        0.9716666666666667
+      ],
+      "cv_folds": 10,
+      "cv_protocol": "KFold(shuffle=False); squared L2 < threshold; grid arange(0,4,0.01); no PCA"
+    }
+  },
+  "summary": {
+    "cfp_fp": {
+      "original-512": {
+        "external_threshold_accuracy": {
+          "mean": 0.9592857142857143,
+          "sample_sd": 0.0
+        },
+        "roc_auc": {
+          "mean": 0.9939157551020408,
+          "sample_sd": 0.0
+        },
+        "eer": {
+          "mean": 0.02742857142857147,
+          "sample_sd": 0.0
+        },
+        "accuracy_delta_to_original": 0.0
+      },
+      "pca-16": {
+        "external_threshold_accuracy": {
+          "mean": 0.7857619047619048,
+          "sample_sd": 0.0023138153549060055
+        },
+        "roc_auc": {
+          "mean": 0.8965000544217687,
+          "sample_sd": 0.0003935295519531095
+        },
+        "eer": {
+          "mean": 0.17990476190476193,
+          "sample_sd": 0.0009184429296183938
+        },
+        "accuracy_delta_to_original": -0.17352380952380952
+      },
+      "pca-32": {
+        "external_threshold_accuracy": {
+          "mean": 0.8678095238095238,
+          "sample_sd": 0.004051538718363014
+        },
+        "roc_auc": {
+          "mean": 0.9536761360544218,
+          "sample_sd": 0.0001384180109119814
+        },
+        "eer": {
+          "mean": 0.1100952380952381,
+          "sample_sd": 0.0009184429296183758
+        },
+        "accuracy_delta_to_original": -0.09147619047619049
+      },
+      "pca-64": {
+        "external_threshold_accuracy": {
+          "mean": 0.9098571428571429,
+          "sample_sd": 0.0068347849793747055
+        },
+        "roc_auc": {
+          "mean": 0.9797414149659863,
+          "sample_sd": 0.0004246811525779698
+        },
+        "eer": {
+          "mean": 0.06733333333333334,
+          "sample_sd": 0.00032991443953693614
+        },
+        "accuracy_delta_to_original": -0.04942857142857141
+      },
+      "pca-128": {
+        "external_threshold_accuracy": {
+          "mean": 0.9446190476190476,
+          "sample_sd": 0.005945901235018869
+        },
+        "roc_auc": {
+          "mean": 0.9889668027210885,
+          "sample_sd": 0.001601335628147511
+        },
+        "eer": {
+          "mean": 0.046095238095238085,
+          "sample_sd": 0.004212065597618298
+        },
+        "accuracy_delta_to_original": -0.01466666666666668
+      },
+      "pca-256": {
+        "external_threshold_accuracy": {
+          "mean": 0.9604285714285714,
+          "sample_sd": 0.00028571428571427804
+        },
+        "roc_auc": {
+          "mean": 0.9925860408163265,
+          "sample_sd": 6.590035768423597e-06
+        },
+        "eer": {
+          "mean": 0.028000000000000025,
+          "sample_sd": 0.0
+        },
+        "accuracy_delta_to_original": 0.0011428571428571492
+      },
+      "umap-16": {
+        "external_threshold_accuracy": {
+          "mean": 0.6920000000000001,
+          "sample_sd": 0.010053936177093072
+        },
+        "roc_auc": {
+          "mean": 0.8324375782312925,
+          "sample_sd": 0.001533823018946512
+        },
+        "eer": {
+          "mean": 0.2461904761904762,
+          "sample_sd": 0.0023790468565327216
+        },
+        "accuracy_delta_to_original": -0.2672857142857143
+      },
+      "umap-32": {
+        "external_threshold_accuracy": {
+          "mean": 0.6955714285714286,
+          "sample_sd": 0.014115413488778296
+        },
+        "roc_auc": {
+          "mean": 0.8322537959183673,
+          "sample_sd": 0.002183521122284371
+        },
+        "eer": {
+          "mean": 0.25057142857142856,
+          "sample_sd": 0.002060315014550869
+        },
+        "accuracy_delta_to_original": -0.26371428571428573
+      },
+      "umap-64": {
+        "external_threshold_accuracy": {
+          "mean": 0.695,
+          "sample_sd": 0.009402561526802496
+        },
+        "roc_auc": {
+          "mean": 0.8301722176870749,
+          "sample_sd": 0.003454157550989965
+        },
+        "eer": {
+          "mean": 0.25057142857142856,
+          "sample_sd": 0.0039279220242478844
+        },
+        "accuracy_delta_to_original": -0.2642857142857143
+      },
+      "umap-128": {
+        "external_threshold_accuracy": {
+          "mean": 0.6873333333333334,
+          "sample_sd": 0.0116884151029576
+        },
+        "roc_auc": {
+          "mean": 0.8281544217687075,
+          "sample_sd": 0.0038862393542801812
+        },
+        "eer": {
+          "mean": 0.2522857142857143,
+          "sample_sd": 0.003647755809943957
+        },
+        "accuracy_delta_to_original": -0.27195238095238095
+      },
+      "umap-256": {
+        "external_threshold_accuracy": {
+          "mean": 0.6810952380952381,
+          "sample_sd": 0.0160167854129968
+        },
+        "roc_auc": {
+          "mean": 0.8143252789115646,
+          "sample_sd": 0.003389735458880036
+        },
+        "eer": {
+          "mean": 0.2641904761904762,
+          "sample_sd": 0.004373700001220942
+        },
+        "accuracy_delta_to_original": -0.27819047619047615
+      }
+    },
+    "agedb_30": {
+      "original-512": {
+        "external_threshold_accuracy": {
+          "mean": 0.9695,
+          "sample_sd": 0.0
+        },
+        "roc_auc": {
+          "mean": 0.9888037777777777,
+          "sample_sd": 0.0
+        },
+        "eer": {
+          "mean": 0.03400000000000003,
+          "sample_sd": 0.0
+        },
+        "accuracy_delta_to_original": 0.0
+      },
+      "pca-16": {
+        "external_threshold_accuracy": {
+          "mean": 0.8271666666666667,
+          "sample_sd": 0.002185812841434039
+        },
+        "roc_auc": {
+          "mean": 0.9248159259259259,
+          "sample_sd": 0.0004429856243428985
+        },
+        "eer": {
+          "mean": 0.15277777777777776,
+          "sample_sd": 0.0015396007178389768
+        },
+        "accuracy_delta_to_original": -0.14233333333333334
+      },
+      "pca-32": {
+        "external_threshold_accuracy": {
+          "mean": 0.8981111111111111,
+          "sample_sd": 0.000787635937708787
+        },
+        "roc_auc": {
+          "mean": 0.9656606666666666,
+          "sample_sd": 0.0002268661703719752
+        },
+        "eer": {
+          "mean": 0.09633333333333338,
+          "sample_sd": 0.0010000000000000009
+        },
+        "accuracy_delta_to_original": -0.0713888888888889
+      },
+      "pca-64": {
+        "external_threshold_accuracy": {
+          "mean": 0.9367222222222222,
+          "sample_sd": 0.003154949081000161
+        },
+        "roc_auc": {
+          "mean": 0.9823605555555555,
+          "sample_sd": 7.441259683619423e-05
+        },
+        "eer": {
+          "mean": 0.056999999999999995,
+          "sample_sd": 0.0012018504251546799
+        },
+        "accuracy_delta_to_original": -0.032777777777777795
+      },
+      "pca-128": {
+        "external_threshold_accuracy": {
+          "mean": 0.9608333333333333,
+          "sample_sd": 0.003419714088113878
+        },
+        "roc_auc": {
+          "mean": 0.9887012592592592,
+          "sample_sd": 0.0005437121757336928
+        },
+        "eer": {
+          "mean": 0.037444444444444454,
+          "sample_sd": 0.0005091750772173011
+        },
+        "accuracy_delta_to_original": -0.008666666666666675
+      },
+      "pca-256": {
+        "external_threshold_accuracy": {
+          "mean": 0.9705555555555556,
+          "sample_sd": 9.622504486492703e-05
+        },
+        "roc_auc": {
+          "mean": 0.9891922962962962,
+          "sample_sd": 4.761384451327999e-06
+        },
+        "eer": {
+          "mean": 0.03344444444444443,
+          "sample_sd": 0.00019245008972985206
+        },
+        "accuracy_delta_to_original": 0.0010555555555555503
+      },
+      "umap-16": {
+        "external_threshold_accuracy": {
+          "mean": 0.6663888888888889,
+          "sample_sd": 0.0064254989718338
+        },
+        "roc_auc": {
+          "mean": 0.7753703333333333,
+          "sample_sd": 0.00501959665759491
+        },
+        "eer": {
+          "mean": 0.3063333333333333,
+          "sample_sd": 0.0045092497528228985
+        },
+        "accuracy_delta_to_original": -0.3031111111111111
+      },
+      "umap-32": {
+        "external_threshold_accuracy": {
+          "mean": 0.6677777777777778,
+          "sample_sd": 0.008393670454795289
+        },
+        "roc_auc": {
+          "mean": 0.7762965185185186,
+          "sample_sd": 0.0012069118296748444
+        },
+        "eer": {
+          "mean": 0.3042222222222222,
+          "sample_sd": 0.003168128317640707
+        },
+        "accuracy_delta_to_original": -0.3017222222222223
+      },
+      "umap-64": {
+        "external_threshold_accuracy": {
+          "mean": 0.6668888888888889,
+          "sample_sd": 0.00655178799458027
+        },
+        "roc_auc": {
+          "mean": 0.7751629629629629,
+          "sample_sd": 0.0008000982372811629
+        },
+        "eer": {
+          "mean": 0.3057777777777778,
+          "sample_sd": 0.002912298316018053
+        },
+        "accuracy_delta_to_original": -0.3026111111111111
+      },
+      "umap-128": {
+        "external_threshold_accuracy": {
+          "mean": 0.6617222222222222,
+          "sample_sd": 0.005583540626334352
+        },
+        "roc_auc": {
+          "mean": 0.7736447777777777,
+          "sample_sd": 0.0038204963141481455
+        },
+        "eer": {
+          "mean": 0.30666666666666664,
+          "sample_sd": 0.003711842908553333
+        },
+        "accuracy_delta_to_original": -0.3077777777777778
+      },
+      "umap-256": {
+        "external_threshold_accuracy": {
+          "mean": 0.6611666666666667,
+          "sample_sd": 0.010369560153534886
+        },
+        "roc_auc": {
+          "mean": 0.7689118148148149,
+          "sample_sd": 0.0014553906282021491
+        },
+        "eer": {
+          "mean": 0.30744444444444446,
+          "sample_sd": 0.0027148426050823534
+        },
+        "accuracy_delta_to_original": -0.30833333333333335
+      }
+    }
+  },
+  "input_manifest_sha256": {
+    "cfp_fp": "6c8fa9d6f4e8d27fc3f2ba912f852ef49fa759386c4a533f477e775f041fa467",
+    "agedb_30": "d377dd55250a0ee36c6c12c8ae0be6eca0f3c4254f5f766623b48aecf9bbbf3c"
+  },
+  "reducers": {
+    "pca-16-seed-42": {
+      "manifest_sha256": "d023771bfc6b52b955f8dd3b46964839481a3aba52b674da242798fe57245a55",
+      "payload_sha256": "d0fcc38f94a5da028642877722eac40f57c1845265e4a61ff17fbb9570de2bd4",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-32-seed-42": {
+      "manifest_sha256": "9d44de16143c4eb6a0762d3e4aa5cd7d12a6f7298cb031e10f160660e05529a6",
+      "payload_sha256": "7340e9653e9cf2f930bfaf9523df8465c2e35e89d6623dd05534e7a051b2c2f0",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-64-seed-42": {
+      "manifest_sha256": "31585b3a2a61cda9c8bc185a0e3ea09aa1928c136579743e391f168d034c9280",
+      "payload_sha256": "0d95a0e847a8df540d530f96fcdbf5bd78f3d43b3321d295a27e691a653e75a4",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-128-seed-42": {
+      "manifest_sha256": "fe9e075b956003b56f2186d133d7cce9c90cb3bb81a529015a2102d4f4420041",
+      "payload_sha256": "886b29219b13f6ce56eaa55d290ccc09bfa7ebfe9dfb462ce7ab4a92afd0270a",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-256-seed-42": {
+      "manifest_sha256": "58c07bc05cf985a298fc9a904dd599ffe9ec0be8cd2ae1125eefaa38acadc514",
+      "payload_sha256": "03b25eccde5a72628fb2314f3b8db5557fcdd032e710726410b36502617eb8c7",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "umap-16-seed-42": {
+      "manifest_sha256": "cebed42f5e3463f6d87097dd770af91e004b4e3c2083f562a16f887cf7a6a73c",
+      "payload_sha256": "6ecf194f228dcd655cb4b2107e4d43e7d6fc2d4a0294a910876d5c7aa0b02482",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-32-seed-42": {
+      "manifest_sha256": "cc2ca97e079e27369a2f582609f2ad1d50070778874229909f757ef12d39b9b9",
+      "payload_sha256": "23be537797410245bd235a60d867cbe3b2713316df91e6aaf2f4a14e5c3252f7",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-64-seed-42": {
+      "manifest_sha256": "c23700b51d41e2fa86657e2b2c0477c885874d98cf54ecb558eae238d902a33b",
+      "payload_sha256": "e8b917c0c99456ee032dbb7dd64c24f57da4d292327e824775fa3538e48556ca",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-128-seed-42": {
+      "manifest_sha256": "fe551bdbda92444d0bb8e5096285af9241d1e7140891d1e834b190d7de5ef280",
+      "payload_sha256": "9a0811460858659abf3429736ec7054a619870fd194d4e4761b88e0b76e7405a",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-256-seed-42": {
+      "manifest_sha256": "343b94fbeec1ee4f3d36de21f786afb86a300552a815b74a96508f3b7d84478a",
+      "payload_sha256": "5f09b47bee9f1946445e5a30d55571cf2600e5e63aac2dea831de6949ce2c7c0",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "pca-16-seed-43": {
+      "manifest_sha256": "027bc6da3970b54660233d93278a30d635ca2985ad13d70626afb042c05d204c",
+      "payload_sha256": "f7ef9fbe1b17600649e476c7778b1d92f1435313272fd7bee9eddd64ee37d60a",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-32-seed-43": {
+      "manifest_sha256": "5a96858b003d5cd3ca5010a1a9538685f238bde0ca81ffc5986f64f50df4bcae",
+      "payload_sha256": "cf3cad4f19c388986018bbda616c65946a4f57049e897bd0787fba7340eca5bd",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-64-seed-43": {
+      "manifest_sha256": "231e26aa98cc4c318d9cea5fd0c02d0051cd0ac34f77cc96c51ae47381816bf7",
+      "payload_sha256": "fd93dab46fc1a14a7785af7fdaa06635599f01e0aaa8cc98ff7e874b37457bc7",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-128-seed-43": {
+      "manifest_sha256": "6f0cfef585c893b91e2c91ea50b958fa23a9bd62197f82db0d1d433f29681d44",
+      "payload_sha256": "c2a3d23479678309da5fc49db5bc7dd424e80082e576d94b8c987d21af4adf53",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-256-seed-43": {
+      "manifest_sha256": "455398e426417898f5f9cdece1ec4b590252fed1751291b896f38363a9a7fd26",
+      "payload_sha256": "7d29b80adefd17a4b28792d4421962d8535ab46ac70863872792c0789fe9bd41",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "umap-16-seed-43": {
+      "manifest_sha256": "2172a7df3c398b248ee36c0b6d42bc175348f446d99efdf8f63d3c29aaf162c4",
+      "payload_sha256": "8791ea687731be659943b871b9dbf2dc345d36b9ffe8a31b47b81fec0fe21b44",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-32-seed-43": {
+      "manifest_sha256": "8b55fd3d2fe1b3a4c0cb7bb21f6632bcd0ee038ae3befc2fd114146706dfad50",
+      "payload_sha256": "6cd05e48aee95043ce2ea47e3924bf64497dc327843fcedaca9e505cea693c7f",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-64-seed-43": {
+      "manifest_sha256": "7366e10f242d1bc20873fcf8984c8d219565778fb72b0ff3db82fd2f7ef94df3",
+      "payload_sha256": "f57232623c1ad8e29ff9316d6dcb9458e1f8ad2d9024a9850579e2888b9efeb6",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-128-seed-43": {
+      "manifest_sha256": "6cc2b0cf1aff72feb1fc16760cb1cbc1f6c0148a18bf64b15ce48a8d193ecaaf",
+      "payload_sha256": "dc3ef37210fe1db6b26cd3aa5d0b59fbafaea3b09d2b15a189bec9b8d41f8d7c",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-256-seed-43": {
+      "manifest_sha256": "96c5a1e09b10c9dea2235431f9442816800a672e91e1bb89d72fe242769bb064",
+      "payload_sha256": "3a781cfe806b8524dcecee340dc62b2fc9207b2d464a0264bcd714a4fd5fa3ee",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "pca-16-seed-44": {
+      "manifest_sha256": "8a7cdafd46fe7ebfbef22ceea38955f7f37be4cb8b71d141ff8052d949bff24e",
+      "payload_sha256": "8b8ef5b26358c043772a2828445281aa750d921daa1c6e324761e009c0152074",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-32-seed-44": {
+      "manifest_sha256": "1f8b5d043f855a6a6787773ffd98e76258f75a0c9e9917ed82b91bbbc332af03",
+      "payload_sha256": "6f29c6651650f66d680562c5551ac6e6add8df8f0e37edf8f38506690c38bd61",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-64-seed-44": {
+      "manifest_sha256": "5f2a147e0d3316908ca378d72d5995d5519c02195bcb941d7fc1ea3e0b53de9d",
+      "payload_sha256": "0dc96c52967146cb5f2f4804154fe6ff494003bf68a8771456f3a47649c7c3e1",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-128-seed-44": {
+      "manifest_sha256": "481dfc660e856eb33c2ca8849863fd20c940505646f1c7e0f31146b2e11a3370",
+      "payload_sha256": "d35b12c4b57fa868ac97f49d748fe8d2367fd51b99dff66f2e140050baaa84fa",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "pca-256-seed-44": {
+      "manifest_sha256": "3f885459ef450d40058e24a70bc340b05a94a00256abd73d073eb5b638a5e78f",
+      "payload_sha256": "14d94ccbb3294ea570a2e2315fb702e27fbd4ebed4f52cff1e50e130453aa451",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0"
+      }
+    },
+    "umap-16-seed-44": {
+      "manifest_sha256": "9a66c5d585198e6b6d7aa9e62977acb0bf674be221cffe73df924212300d33bf",
+      "payload_sha256": "b0e10bae6d6c3bb4695c538617bf34c3cf1acc35545de8adfa03b781391fec24",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-32-seed-44": {
+      "manifest_sha256": "a6727841d693b9c7615c99b555315f8df4e16d168e9f281b33ae159521881f4a",
+      "payload_sha256": "8f5cee4a8d95fe2bb069f156884bab5a19db5be24caba834c546193a7724c2a7",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-64-seed-44": {
+      "manifest_sha256": "1feb7923d7f33f1d27d78c9f5362a1ef171adc704240b43ff403e663e7f48c35",
+      "payload_sha256": "68ec0b99fa22728bfa86435d23ae37f17fce89c9aa450f8f23e19362e96233f6",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-128-seed-44": {
+      "manifest_sha256": "cb69f07e11a0410c5e2bacc1730ac196e88879ad48ae49ea3493b607b75f1be3",
+      "payload_sha256": "704f0a8f877dc30be46b851736e25bd218755c1235980856f1eefb20a00b492a",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    },
+    "umap-256-seed-44": {
+      "manifest_sha256": "12c7811edbeec2266cebce696b8f8afa52ba5ce2028cd0bc84b0199ada406002",
+      "payload_sha256": "8fbf7de7210077c2723d58b5bcaaeca62687d3f04e5c362b47958ebeb912a406",
+      "versions": {
+        "numpy": "2.5.4",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "joblib": "1.6.0",
+        "umap-learn": "0.6.0",
+        "numba": "0.68.1",
+        "pynndescent": "0.8.0"
+      }
+    }
+  },
+  "execution": [
+    {
+      "benchmark": "cfp_fp",
+      "seed": 42,
+      "elapsed_seconds": 136.71769366400258,
+      "process_peak_rss_mib": 1724.48828125,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    },
+    {
+      "benchmark": "cfp_fp",
+      "seed": 43,
+      "elapsed_seconds": 136.78547397900547,
+      "process_peak_rss_mib": 1770.90234375,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    },
+    {
+      "benchmark": "cfp_fp",
+      "seed": 44,
+      "elapsed_seconds": 136.83034792300896,
+      "process_peak_rss_mib": 1733.0859375,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    },
+    {
+      "benchmark": "agedb_30",
+      "seed": 42,
+      "elapsed_seconds": 114.65011384600075,
+      "process_peak_rss_mib": 1352.140625,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    },
+    {
+      "benchmark": "agedb_30",
+      "seed": 43,
+      "elapsed_seconds": 116.22149043501122,
+      "process_peak_rss_mib": 1352.890625,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    },
+    {
+      "benchmark": "agedb_30",
+      "seed": 44,
+      "elapsed_seconds": 116.20636269400711,
+      "process_peak_rss_mib": 1350.79296875,
+      "environment": {
+        "python": "3.12.14",
+        "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+        "torch": "2.14.1+cu130",
+        "cuda": "13.0",
+        "numpy": "2.5.4",
+        "opencv": "5.0.0.93",
+        "scikit_image": "0.26.0"
+      }
+    }
+  ]
+}
