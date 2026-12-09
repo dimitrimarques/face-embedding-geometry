@@ -1,0 +1,70 @@
+{
+  "dataset": "ijbc",
+  "representation": "original_512d_template",
+  "genuine_pairs": 19557,
+  "impostor_pairs": 15638932,
+  "epoch_9": {
+    "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+    "roc_auc": 0.9965429366485767,
+    "eer": 0.015003837857981607,
+    "source": "artifacts/ijbc-epoch09.P3c5h5/verification/metrics-with-far-1e-6.json"
+  },
+  "epoch_10": {
+    "checkpoint_sha256": "066a5a1df720ac099cb4d43e8dd571b12fa6935edae7a8363cd1248e345e381f",
+    "roc_auc": 0.9961375055613477,
+    "eer": 0.015237510865674708,
+    "source": "artifacts/ijbc-epoch10.slu4GD/verification/metrics.json"
+  },
+  "delta_roc_auc_pp": -0.040543108722901344,
+  "delta_eer_pp": 0.023367300769310158,
+  "operating_points": [
+    {
+      "target_far": 1e-06,
+      "epoch_9_tar": 0.8347394794702664,
+      "epoch_10_tar": 0.8357109986194201,
+      "delta_tar_pp": 0.09715191491537212,
+      "epoch_9_actual_far": 9.591447804747792e-07,
+      "epoch_10_actual_far": 9.591447804747792e-07,
+      "epoch_9_false_accepts": 15,
+      "epoch_10_false_accepts": 15,
+      "epoch_9_false_rejects": 3232,
+      "epoch_10_false_rejects": 3213
+    },
+    {
+      "target_far": 1e-05,
+      "epoch_9_tar": 0.9143529171140768,
+      "epoch_10_tar": 0.9194661757938334,
+      "delta_tar_pp": 0.5113258679756538,
+      "epoch_9_actual_far": 9.975105716937703e-06,
+      "epoch_10_actual_far": 9.975105716937703e-06,
+      "epoch_9_false_accepts": 156,
+      "epoch_10_false_accepts": 156,
+      "epoch_9_false_rejects": 1675,
+      "epoch_10_false_rejects": 1575
+    },
+    {
+      "target_far": 0.0001,
+      "epoch_9_tar": 0.9487140154420413,
+      "epoch_10_tar": 0.9510661144347292,
+      "delta_tar_pp": 0.23520989926879565,
+      "epoch_9_actual_far": 9.975105716937703e-05,
+      "epoch_10_actual_far": 9.962317119864707e-05,
+      "epoch_9_false_accepts": 1560,
+      "epoch_10_false_accepts": 1558,
+      "epoch_9_false_rejects": 1003,
+      "epoch_10_false_rejects": 957
+    },
+    {
+      "target_far": 0.001,
+      "epoch_9_tar": 0.9695249782686506,
+      "epoch_10_tar": 0.9694227130950555,
+      "delta_tar_pp": -0.010226517359512854,
+      "epoch_9_actual_far": 0.00099942886125472,
+      "epoch_10_actual_far": 0.0009933542776450464,
+      "epoch_9_false_accepts": 15630,
+      "epoch_10_false_accepts": 15535,
+      "epoch_9_false_rejects": 596,
+      "epoch_10_false_rejects": 598
+    }
+  ]
+}

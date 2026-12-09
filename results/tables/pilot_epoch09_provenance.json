@@ -1,0 +1,39 @@
+{
+  "scope": "Epoch 9 pilot with three fit seeds and an original 512D IJB-C baseline.",
+  "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "dimensions": [
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "dispersion": "Sample standard deviation across seeds with overlapping fitting samples.",
+  "roc_display": "Step sampling on a logarithmic FAR grid for display. The reported IJB-C points use the exact empirical ROC.",
+  "lfw_roc_seed": 42,
+  "ijbc_roc_auc": 0.9965429366485767,
+  "ijbc_eer": 0.015003837857981607,
+  "ijbc_genuine_pairs": 19557,
+  "ijbc_impostor_pairs": 15638932,
+  "ijbc_protocol": "Official IJB-C pairs with flip fusion, detector weighting and media/template aggregation.",
+  "ijbc_reduction_status": "Pending independent authorized template fitting and calibration data.",
+  "matplotlib": "3.11.2",
+  "source_sha256": {
+    "artifacts/pilot-epoch09-expanded/summary.json": "de5cba3e1b83844aebb0692fac736bf9e6362cd4b3d1a081c9510251f69fbf13",
+    "artifacts/pilot-epoch09-dimensions/summary.json": "d7af260098becf20b93ef57aef7cde8563f9f3c0d94aec75118a50133bd1b704",
+    "artifacts/ijbc-epoch09.P3c5h5/verification/metrics-with-far-1e-6.json": "f2e63bcf364fd095038eac35366c334a40140c0bfbf4d794d19273787810cafc",
+    "artifacts/pilot-epoch09-expanded/seed-42/e1/results.json": "ea99ae9239ed8346933d14a02dade1a1610a767c6142a89c0252b04b382074e5",
+    "artifacts/pilot-epoch09-expanded/seed-43/e1/results.json": "1252606a915f7098f01440f6fca722d95737feb9890f56663db616ea8f4c952c",
+    "artifacts/pilot-epoch09-expanded/seed-44/e1/results.json": "3af360a65ce9917f4fd511e081ddd91b03766bb97fda1eba8f44c9d0a25155ea",
+    "artifacts/pilot-epoch09-dimensions/seed-42/lfw/roc-original-512-fit-None.npz": "37137130b7f99733842f2c41aebb126d45eeeb817ec6f86de0378f3117677c47",
+    "artifacts/pilot-epoch09-dimensions/seed-42/lfw/roc-pca-64-fit-42.npz": "a974c99e9612872fc7ac29e1567e24c4e95cb99f2a7ddb6986ddd7d5d1955265",
+    "artifacts/pilot-epoch09-dimensions/seed-42/lfw/roc-pca-256-fit-42.npz": "7469d8ed849138eb75c545de8c486125523a4b035de566c195e3dd2a39617ef8",
+    "artifacts/pilot-epoch09-expanded/seed-42/lfw/roc-umap-32-fit-42.npz": "5d817bb19861da7890126cc482b0f012aa76968edb8c6330022d8f1030c52ab8",
+    "artifacts/ijbc-epoch09.P3c5h5/verification/roc.npz": "dfeba48fb3fdcfc17fb57492c59841a0d6d8f8dd5b2376a916f0904a9c93ad96"
+  }
+}

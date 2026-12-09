@@ -26,12 +26,13 @@ def train_main():
     source.add_argument("--resume")
     source.add_argument("--initialize-from")
     parser.add_argument("--max-steps", type=int)
+    parser.add_argument("--no-progress", action="store_true", help="Print periodic JSON instead of the terminal dashboard")
     args = parser.parse_args()
     from .training.engine import Trainer
     from .utils.config import load_config
 
     with Trainer(load_config(args.config), resume=args.resume, initialize_from=args.initialize_from) as trainer:
-        print(trainer.run(args.max_steps))
+        print(trainer.run(args.max_steps, show_progress=False if args.no_progress else None))
 
 
 def _benchmark_inputs(parser):
@@ -52,6 +53,7 @@ def extract_main():
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=0, help="IJB-C preprocessing threads")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--glint-flip", action="store_true", help="Store separate flipped representations for Glint360K")
     parser.add_argument("--no-flip", dest="flip", action="store_false")
     parser.add_argument("--store-normalized", action="store_true")
     args = parser.parse_args()
@@ -59,6 +61,8 @@ def extract_main():
         parser.error("--split is required for Glint360K and reserved for that dataset")
     if (args.dataset == "lfw-folder") != (args.pairs is not None):
         parser.error("--pairs is required for LFW folder input and reserved for that dataset")
+    if args.glint_flip and args.dataset != "glint360k":
+        parser.error("--glint-flip is reserved for Glint360K")
     from .embeddings.extraction import extract
 
     result = extract(**vars(args))

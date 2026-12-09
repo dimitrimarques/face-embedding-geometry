@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import torch
@@ -34,8 +35,8 @@ def validate_config(config):
     if set(config["augmentation"]) != {"flip_probability"}:
         raise ValueError("Only the reference flip-only augmentation is supported")
     evaluation = config.get("evaluation")
-    if evaluation and (not evaluation.get("validation_bin") or set(evaluation) - {"validation_bin", "flip", "batch_size", "folds"}):
-        raise ValueError("Epoch evaluation requires a separate validation BIN")
+    if evaluation is not None:
+        validate_evaluation(evaluation)
     device = torch.device(run["device"])
     if device.type not in {"cpu", "cuda"}:
         raise ValueError("Expected CPU or one CUDA device")
@@ -60,6 +61,33 @@ def validate_config(config):
     PartialFCConfig(**config["partial_fc"])
     loader_options(config.get("dataloader"), device)
     return device
+
+
+def validate_evaluation(evaluation):
+    if not isinstance(evaluation, dict):
+        raise ValueError("Expected evaluation settings")
+    options = {"batch_size", "benchmarks"}
+    if evaluation.get("glint360k") is True:
+        options.update(("glint360k", "seed"))
+        seed = evaluation.get("seed", 42)
+        if type(seed) is not int or seed < 0:
+            raise ValueError("Glint360K evaluation seed must be a nonnegative integer")
+    elif evaluation.get("validation_bin"):
+        options.update(("validation_bin", "flip", "folds"))
+    elif evaluation and "benchmarks" not in evaluation:
+        raise ValueError("Specify Glint360K, a validation BIN or standard benchmarks for epoch evaluation")
+    if set(evaluation) - options:
+        raise ValueError("Unsupported epoch evaluation settings")
+    batch_size = evaluation.get("batch_size", 64)
+    if type(batch_size) is not int or batch_size < 1:
+        raise ValueError("Evaluation batch_size must be a positive integer")
+    if "benchmarks" in evaluation:
+        sources = evaluation["benchmarks"]
+        if not isinstance(sources, dict) or not sources or set(sources) - {"lfw", "cfp_fp", "agedb_30"}:
+            raise ValueError("Expected evaluation.benchmarks paths keyed by lfw, cfp_fp or agedb_30")
+        for name, source in sources.items():
+            if not isinstance(source, str) or not source or "${" in source or not Path(source).is_file():
+                raise ValueError(f"evaluation.benchmarks.{name} must point to a readable local BIN: {source}")
 
 
 class Trainer:
@@ -285,7 +313,7 @@ class Trainer:
             prune_step_checkpoints(self.output, self.training["checkpoint_keep_last"], self.steps_per_epoch, self.global_step)
         return path
 
-    def run(self, max_steps=None):
+    def run(self, max_steps=None, *, show_progress=None):
         if max_steps is not None and max_steps < 1:
             raise ValueError("max_steps must be positive")
         if self.epoch >= self.training["epochs"]:
@@ -299,20 +327,63 @@ class Trainer:
                 break
             except FileExistsError:
                 attempt += 1
+        show_progress = sys.stderr.isatty() if show_progress is None else show_progress
+        dashboard = None
         result, saved_step = None, None
         with log:
-            while self.epoch < self.training["epochs"]:
-                row = self.train_step()
-                if row["epoch_finished"] or self.global_step % self.training["checkpoint_every"] == 0:
-                    result, saved_step = self.save(), self.global_step
-                if row["epoch_finished"] and self.config.get("evaluation"):
-                    from ..verification.runner import monitor_lfw
+            try:
+                if show_progress:
+                    from .progress import EpochDashboard, gpu_memory_text
 
-                    row["lfw"] = monitor_lfw(self.backbone, self.device, self.config["model"], self.config["evaluation"])
-                log.write(json.dumps(row, allow_nan=False) + "\n")
-                log.flush()
-                if self.global_step % self.training["log_every"] == 0:
-                    print(json.dumps(row, allow_nan=False), flush=True)
-                if max_steps is not None and self.global_step - first >= max_steps:
-                    break
-        return result if saved_step == self.global_step else self.save()
+                    dashboard = EpochDashboard(self.training["epochs"], self.steps_per_epoch)
+                while self.epoch < self.training["epochs"]:
+                    if dashboard is not None and dashboard.progress is None:
+                        dashboard.begin(
+                            self.epoch + 1, self.batch_in_epoch, self.optimizer.param_groups[0]["lr"], gpu_memory_text(self.device)
+                        )
+                    row = self.train_step()
+                    if row["epoch_finished"] or self.global_step % self.training["checkpoint_every"] == 0:
+                        result, saved_step = self.save(), self.global_step
+                    evaluation = self.config.get("evaluation")
+                    if row["epoch_finished"] and evaluation:
+                        if evaluation.get("glint360k"):
+                            from ..verification.glint_validation import monitor_glint
+
+                            row["validation"] = monitor_glint(
+                                self.backbone,
+                                self.device,
+                                self.dataset.model_color,
+                                self.dataset,
+                                batch_size=evaluation.get("batch_size", 64),
+                                seed=evaluation.get("seed", 42),
+                            )
+                        elif evaluation.get("validation_bin"):
+                            from ..verification.runner import monitor_lfw
+
+                            row["lfw"] = monitor_lfw(self.backbone, self.device, self.config["model"], evaluation)
+                        if evaluation.get("benchmarks"):
+                            from ..verification.runner import monitor_benchmarks
+
+                            row["benchmarks"] = monitor_benchmarks(
+                                self.backbone,
+                                self.device,
+                                self.dataset.model_color,
+                                evaluation["benchmarks"],
+                                batch_size=evaluation.get("batch_size", 64),
+                            )
+                    log.write(json.dumps(row, allow_nan=False) + "\n")
+                    log.flush()
+                    if dashboard is not None:
+                        dashboard.update(row, gpu_memory_text(self.device))
+                    if (row["epoch_finished"] and evaluation) or (dashboard is None and self.global_step % self.training["log_every"] == 0):
+                        print(json.dumps(row, allow_nan=False), flush=True)
+                    if max_steps is not None and self.global_step - first >= max_steps:
+                        break
+                if saved_step != self.global_step:
+                    result = self.save()
+                if dashboard is not None:
+                    dashboard.close("PAUSED")
+                return result
+            finally:
+                if dashboard is not None:
+                    dashboard.close("INTERRUPTED")

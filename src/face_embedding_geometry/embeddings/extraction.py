@@ -20,12 +20,12 @@ from .inference import EmbeddingExtractor
 from .storage import save_batches
 
 
-def glint_batches(dataset, split, batch_size, extractor):
+def glint_batches(dataset, split, batch_size, extractor, flip=False):
     samples = dataset.samples(split)
     while rows := list(islice(samples, batch_size)):
         images = np.stack([read_rgb(row["path"], row["size"]) for row in rows])
         records = [{key: row[key] for key in ("sample_id", "label", "identity", "role")} for row in rows]
-        yield records, extractor(images), None
+        yield records, extractor(images), extractor(images[:, :, ::-1, :]) if flip else None
 
 
 def benchmark_batches(dataset, items, batch_size, extractor, flip, workers, *, lfw_root=None):
@@ -66,6 +66,7 @@ def extract(
     store_normalized=False,
     flip=True,
     workers=0,
+    glint_flip=False,
 ):
     if batch_size < 1 or workers < 0:
         raise ValueError("Batch size must be positive and workers nonnegative")
@@ -98,7 +99,12 @@ def extract(
             info = data.metadata["partitions"][split]
             metadata["partition"] = info
             return save_batches(
-                output, info["num_samples"], glint_batches(data, split, batch_size, extractor), metadata, store_normalized=store_normalized
+                output,
+                info["num_samples"],
+                glint_batches(data, split, batch_size, extractor, glint_flip),
+                metadata,
+                store_normalized=store_normalized,
+                flip=glint_flip,
             )
     lfw_root = None
     if dataset == "lfw-bin":

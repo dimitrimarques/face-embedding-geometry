@@ -1,0 +1,2641 @@
+{
+  "protocol_sha256": "a864d6ea69a54bc0f2f01d962f199808511b90bc0b090c00f6c0ffbdbaeaa8bf",
+  "protocol": {
+    "stage": "confirmation on unused Glint360K evaluation identities",
+    "git_revision": "28ee467329f40fec3b093900802ee7917aa34a9b",
+    "checkpoint_epoch": 9,
+    "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+    "configuration_sha256": "6d124ac119453ff202579dae78d678ed5169a3e82ac83c931d7379be44adfd9d",
+    "dataset_index": "artifacts/glint360k-seed42.sqlite",
+    "selection_seed": 42,
+    "run_seeds": [
+      42,
+      43,
+      44
+    ],
+    "fitting_pool_size": 45000,
+    "fitting_images_per_seed": 30000,
+    "excluded_fit_sample_sources": [
+      "artifacts/pilot-epoch09/fit/samples.jsonl",
+      "artifacts/pilot-epoch09-expanded/fit/samples.jsonl"
+    ],
+    "excluded_validation_identity_sources": [
+      "artifacts/pilot-epoch09/validation/samples.jsonl",
+      "artifacts/pilot-epoch09-expanded/validation/samples.jsonl"
+    ],
+    "excluded_classification_identity_sources": [
+      "artifacts/pilot-epoch09/classification/samples.jsonl",
+      "artifacts/pilot-epoch09-expanded/classification/samples.jsonl"
+    ],
+    "validation_selection": "All remaining identities with at least two images, up to six images per identity.",
+    "classification_selection": "All remaining identities with indexed gallery and at least one probe, keeping the indexed gallery and up to five probes per identity.",
+    "measurements": {
+      "intrinsic": "TwoNN with 10 percent trim; MLE at k=5,10,20; participation ratio and covariance spectrum.",
+      "geometry": "Trustworthiness at k=10 and Spearman distance correlation; all five matched dimensions; same evaluation images per representation.",
+      "classification": "Balanced accuracy and an identity-cluster paired bootstrap of PCA minus UMAP at 128 dimensions.",
+      "lfw": "Secondary descriptive comparison at 128 dimensions with the same verified LFW pairs and fresh Glint360K validation for score calibration.",
+      "ijbc": "Original 512-dimensional epoch 9 template baseline remains the reference."
+    },
+    "primary_paired_contrast": {
+      "dimensions": 128,
+      "metric": "balanced_accuracy",
+      "replicates": 5000,
+      "seed": 4109,
+      "percentile_interval": [
+        0.025,
+        0.975
+      ],
+      "population": "Evaluation identities conditional on fitted reducers and gallery. Average per-identity recall over three run seeds before paired resampling."
+    }
+  },
+  "extraction": {
+    "fit": {
+      "images": 45000,
+      "identities": 1970,
+      "elapsed_seconds": 57.724678061000304
+    },
+    "validation": {
+      "images": 479,
+      "identities": 105,
+      "elapsed_seconds": 0.6370352989906678
+    },
+    "classification": {
+      "images": 483,
+      "identities": 110,
+      "elapsed_seconds": 0.6766392520075897
+    },
+    "process_peak_rss_mib": 1539.0546875,
+    "peak_cuda_allocated_mib": 846.61767578125
+  },
+  "fitting_sample_overlap": {
+    "42-43": 20006,
+    "42-44": 20015,
+    "43-44": 20051
+  },
+  "contrast": {
+    "metric": "balanced_accuracy",
+    "pca_minus_umap_pp": 56.813131313131315,
+    "interval_95_pp": [
+      51.07537878787879,
+      62.58080808080808
+    ],
+    "replicates": 5000,
+    "dimensions": 128,
+    "identities": 110,
+    "inference_scope": "Evaluation identities conditional on fitted reducers and gallery. Average per-identity recall over three run seeds before paired resampling."
+  },
+  "resources": {
+    "42": {
+      "fit_pca_16": {
+        "elapsed_seconds": 0.5609923080046428
+      },
+      "fit_pca_32": {
+        "elapsed_seconds": 0.44040035898797214
+      },
+      "fit_pca_64": {
+        "elapsed_seconds": 0.44515051500638947
+      },
+      "fit_pca_128": {
+        "elapsed_seconds": 0.4449121830111835
+      },
+      "fit_pca_256": {
+        "elapsed_seconds": 0.44405692898726556
+      },
+      "fit_umap_16": {
+        "elapsed_seconds": 69.3458479839901
+      },
+      "fit_umap_32": {
+        "elapsed_seconds": 25.798314062005375
+      },
+      "fit_umap_64": {
+        "elapsed_seconds": 32.76655889200629
+      },
+      "fit_umap_128": {
+        "elapsed_seconds": 59.90741987898946
+      },
+      "fit_umap_256": {
+        "elapsed_seconds": 92.4203281079972
+      },
+      "e1": {
+        "elapsed_seconds": 9.123200745001668,
+        "process_peak_rss_mib": 1468.140625
+      },
+      "geometry": {
+        "elapsed_seconds": 14.438550491002388,
+        "process_peak_rss_mib": 1065.04296875
+      },
+      "classification": {
+        "elapsed_seconds": 24.104929137,
+        "process_peak_rss_mib": 1265.66796875
+      },
+      "lfw": {
+        "elapsed_seconds": 25.697282859997358,
+        "process_peak_rss_mib": 1193.67578125
+      }
+    },
+    "43": {
+      "fit_pca_16": {
+        "elapsed_seconds": 0.5677826659957645
+      },
+      "fit_pca_32": {
+        "elapsed_seconds": 0.46527646799222566
+      },
+      "fit_pca_64": {
+        "elapsed_seconds": 0.44429193300311454
+      },
+      "fit_pca_128": {
+        "elapsed_seconds": 0.44644402399717364
+      },
+      "fit_pca_256": {
+        "elapsed_seconds": 0.4336173750052694
+      },
+      "fit_umap_16": {
+        "elapsed_seconds": 69.38717440099572
+      },
+      "fit_umap_32": {
+        "elapsed_seconds": 25.216678757002228
+      },
+      "fit_umap_64": {
+        "elapsed_seconds": 32.06206084199948
+      },
+      "fit_umap_128": {
+        "elapsed_seconds": 58.6324572720041
+      },
+      "fit_umap_256": {
+        "elapsed_seconds": 92.71910490200389
+      },
+      "e1": {
+        "elapsed_seconds": 9.283917100998224,
+        "process_peak_rss_mib": 1462.56640625
+      },
+      "geometry": {
+        "elapsed_seconds": 14.138108540995745,
+        "process_peak_rss_mib": 1064.62890625
+      },
+      "classification": {
+        "elapsed_seconds": 24.36760855000466,
+        "process_peak_rss_mib": 1265.546875
+      },
+      "lfw": {
+        "elapsed_seconds": 26.733203097013757,
+        "process_peak_rss_mib": 1193.33203125
+      }
+    },
+    "44": {
+      "fit_pca_16": {
+        "elapsed_seconds": 0.4811872720019892
+      },
+      "fit_pca_32": {
+        "elapsed_seconds": 0.463103903006413
+      },
+      "fit_pca_64": {
+        "elapsed_seconds": 0.4390018279955257
+      },
+      "fit_pca_128": {
+        "elapsed_seconds": 0.43416039099975023
+      },
+      "fit_pca_256": {
+        "elapsed_seconds": 0.4548141109989956
+      },
+      "fit_umap_16": {
+        "elapsed_seconds": 69.47204402199714
+      },
+      "fit_umap_32": {
+        "elapsed_seconds": 23.29651805400499
+      },
+      "fit_umap_64": {
+        "elapsed_seconds": 32.9358777669986
+      },
+      "fit_umap_128": {
+        "elapsed_seconds": 57.70132347900653
+      },
+      "fit_umap_256": {
+        "elapsed_seconds": 93.99503465200542
+      },
+      "e1": {
+        "elapsed_seconds": 9.044782393990317,
+        "process_peak_rss_mib": 1462.73828125
+      },
+      "geometry": {
+        "elapsed_seconds": 14.255198657992878,
+        "process_peak_rss_mib": 1064.9921875
+      },
+      "classification": {
+        "elapsed_seconds": 24.654750646994216,
+        "process_peak_rss_mib": 1270.60546875
+      },
+      "lfw": {
+        "elapsed_seconds": 26.794063825000194,
+        "process_peak_rss_mib": 1192.6875
+      }
+    }
+  },
+  "aggregates": [
+    {
+      "experiment": "classification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "accuracy",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "balanced_accuracy",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "macro_f1",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "accuracy",
+      "mean": 0.6899016979445934,
+      "standard_deviation": 0.013757644609777178,
+      "by_seed": {
+        "42": 0.7050938337801609,
+        "43": 0.6863270777479893,
+        "44": 0.67828418230563
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "balanced_accuracy",
+      "mean": 0.7095959595959596,
+      "standard_deviation": 0.015757818568447792,
+      "by_seed": {
+        "42": 0.7266666666666666,
+        "43": 0.7065151515151514,
+        "44": 0.6956060606060606
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "macro_f1",
+      "mean": 0.6652810825538098,
+      "standard_deviation": 0.018905559244087645,
+      "by_seed": {
+        "42": 0.6825830734921644,
+        "43": 0.6681583567947204,
+        "44": 0.6451018173745446
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "accuracy",
+      "mean": 0.90437890974084,
+      "standard_deviation": 0.013757644609777117,
+      "by_seed": {
+        "42": 0.8927613941018767,
+        "43": 0.900804289544236,
+        "44": 0.9195710455764075
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "balanced_accuracy",
+      "mean": 0.9120202020202021,
+      "standard_deviation": 0.010686205131105702,
+      "by_seed": {
+        "42": 0.9015151515151516,
+        "43": 0.9116666666666666,
+        "44": 0.9228787878787879
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "macro_f1",
+      "mean": 0.9001403142312233,
+      "standard_deviation": 0.011066725199233607,
+      "by_seed": {
+        "42": 0.8902123633941815,
+        "43": 0.8981365604092876,
+        "44": 0.9120720188902007
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "accuracy",
+      "mean": 0.9749776586237712,
+      "standard_deviation": 0.0030957118991400867,
+      "by_seed": {
+        "42": 0.9731903485254692,
+        "43": 0.9731903485254692,
+        "44": 0.9785522788203753
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "balanced_accuracy",
+      "mean": 0.9825757575757577,
+      "standard_deviation": 0.0025034411578572966,
+      "by_seed": {
+        "42": 0.9813636363636364,
+        "43": 0.980909090909091,
+        "44": 0.9854545454545455
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "macro_f1",
+      "mean": 0.9769865319865321,
+      "standard_deviation": 0.0018807409193501462,
+      "by_seed": {
+        "42": 0.9754893086711269,
+        "43": 0.976372819100092,
+        "44": 0.9790974681883773
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "accuracy",
+      "mean": 0.9937444146559428,
+      "standard_deviation": 0.0015478559495700434,
+      "by_seed": {
+        "42": 0.9946380697050938,
+        "43": 0.9919571045576407,
+        "44": 0.9946380697050938
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "balanced_accuracy",
+      "mean": 0.9957575757575757,
+      "standard_deviation": 0.0010497277621628986,
+      "by_seed": {
+        "42": 0.9963636363636363,
+        "43": 0.9945454545454546,
+        "44": 0.9963636363636363
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "macro_f1",
+      "mean": 0.9943924089378635,
+      "standard_deviation": 0.0016329098522534975,
+      "by_seed": {
+        "42": 0.9953351698806244,
+        "43": 0.9925068870523416,
+        "44": 0.9953351698806244
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "accuracy",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "balanced_accuracy",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "macro_f1",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "accuracy",
+      "mean": 0.39946380697050937,
+      "standard_deviation": 0.01674262197962038,
+      "by_seed": {
+        "42": 0.3941018766756032,
+        "43": 0.38605898123324395,
+        "44": 0.41823056300268097
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "balanced_accuracy",
+      "mean": 0.4075757575757576,
+      "standard_deviation": 0.01824043581229873,
+      "by_seed": {
+        "42": 0.3972727272727273,
+        "43": 0.3968181818181818,
+        "44": 0.42863636363636365
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "macro_f1",
+      "mean": 0.3604158291542192,
+      "standard_deviation": 0.01900752851975471,
+      "by_seed": {
+        "42": 0.3479440657381834,
+        "43": 0.35101113931257466,
+        "44": 0.3822922824118996
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "accuracy",
+      "mean": 0.42001787310098304,
+      "standard_deviation": 0.0015478559495700434,
+      "by_seed": {
+        "42": 0.42091152815013405,
+        "43": 0.41823056300268097,
+        "44": 0.42091152815013405
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "balanced_accuracy",
+      "mean": 0.4272727272727273,
+      "standard_deviation": 0.003041645439376495,
+      "by_seed": {
+        "42": 0.4275757575757576,
+        "43": 0.4301515151515152,
+        "44": 0.4240909090909091
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "macro_f1",
+      "mean": 0.3858062563719754,
+      "standard_deviation": 0.001760060334249192,
+      "by_seed": {
+        "42": 0.3864470348427567,
+        "43": 0.3838155783610328,
+        "44": 0.38715615591213665
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "accuracy",
+      "mean": 0.40125111706881145,
+      "standard_deviation": 0.01883048034468766,
+      "by_seed": {
+        "42": 0.39946380697050937,
+        "43": 0.38337801608579086,
+        "44": 0.42091152815013405
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "balanced_accuracy",
+      "mean": 0.41141414141414145,
+      "standard_deviation": 0.01565990515052815,
+      "by_seed": {
+        "42": 0.4075757575757576,
+        "43": 0.39803030303030307,
+        "44": 0.42863636363636365
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "macro_f1",
+      "mean": 0.3672069705893235,
+      "standard_deviation": 0.017649784740620428,
+      "by_seed": {
+        "42": 0.36265489560944103,
+        "43": 0.35227911719890326,
+        "44": 0.38668689895962616
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "accuracy",
+      "mean": 0.41733690795352996,
+      "standard_deviation": 0.016380967631656276,
+      "by_seed": {
+        "42": 0.4316353887399464,
+        "43": 0.39946380697050937,
+        "44": 0.42091152815013405
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "balanced_accuracy",
+      "mean": 0.42762626262626263,
+      "standard_deviation": 0.016601341215395356,
+      "by_seed": {
+        "42": 0.4456060606060606,
+        "43": 0.4128787878787879,
+        "44": 0.4243939393939394
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "macro_f1",
+      "mean": 0.3811635011276159,
+      "standard_deviation": 0.021186022779001487,
+      "by_seed": {
+        "42": 0.4019444444444443,
+        "43": 0.35959439550348643,
+        "44": 0.38195166343491693
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "accuracy",
+      "mean": 0.4119749776586238,
+      "standard_deviation": 0.014765604684413153,
+      "by_seed": {
+        "42": 0.4128686327077748,
+        "43": 0.3967828418230563,
+        "44": 0.4262734584450402
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "balanced_accuracy",
+      "mean": 0.4228282828282829,
+      "standard_deviation": 0.006499864612091012,
+      "by_seed": {
+        "42": 0.4277272727272728,
+        "43": 0.41545454545454547,
+        "44": 0.42530303030303035
+      }
+    },
+    {
+      "experiment": "classification",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "macro_f1",
+      "mean": 0.37955052523234334,
+      "standard_deviation": 0.01642831158806317,
+      "by_seed": {
+        "42": 0.3828495998950544,
+        "43": 0.36172302445029714,
+        "44": 0.39407895135167853
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cumulative_variance_128",
+      "mean": 0.7472053631529152,
+      "standard_deviation": 0.00026695038343487506,
+      "by_seed": {
+        "42": 0.7470638017683121,
+        "43": 0.7470390093095456,
+        "44": 0.7475132783808879
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cumulative_variance_16",
+      "mean": 0.1780313540165633,
+      "standard_deviation": 0.0004525978012635121,
+      "by_seed": {
+        "42": 0.17793401719769003,
+        "43": 0.17763534397197134,
+        "44": 0.1785247008800286
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cumulative_variance_256",
+      "mean": 0.9913104920729336,
+      "standard_deviation": 1.1430719749670399e-05,
+      "by_seed": {
+        "42": 0.9913158466786801,
+        "43": 0.9912973669232981,
+        "44": 0.9913182626168229
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cumulative_variance_32",
+      "mean": 0.3058664933513663,
+      "standard_deviation": 0.0004790360553327825,
+      "by_seed": {
+        "42": 0.3056477418072057,
+        "43": 0.30553588461945314,
+        "44": 0.30641585362743995
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cumulative_variance_64",
+      "mean": 0.4965262450705518,
+      "standard_deviation": 0.0003874932598670613,
+      "by_seed": {
+        "42": 0.4964905284299774,
+        "43": 0.49615784665286294,
+        "44": 0.4969303601288152
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "mle_k10",
+      "mean": 13.353661540600621,
+      "standard_deviation": 0.025603041951804125,
+      "by_seed": {
+        "42": 13.382958629316857,
+        "43": 13.34244464333255,
+        "44": 13.335581349152458
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "mle_k20",
+      "mean": 11.99721835516199,
+      "standard_deviation": 0.05515332028086549,
+      "by_seed": {
+        "42": 12.052220213008907,
+        "43": 11.94191481011982,
+        "44": 11.997520042357243
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "mle_k5",
+      "mean": 14.739802875485717,
+      "standard_deviation": 0.03814255613757952,
+      "by_seed": {
+        "42": 14.73998203110491,
+        "43": 14.701571057100132,
+        "44": 14.777855538252107
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "participation_ratio",
+      "mean": 174.94409422286486,
+      "standard_deviation": 0.24644186172884827,
+      "by_seed": {
+        "42": 175.0142085901513,
+        "43": 175.14788128310747,
+        "44": 174.6701927953358
+      }
+    },
+    {
+      "experiment": "e1",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "two_nn",
+      "mean": 7.494341336906541,
+      "standard_deviation": 0.08048246950331772,
+      "by_seed": {
+        "42": 7.484798303401861,
+        "43": 7.579169869472605,
+        "44": 7.419055837845157
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "continuity_k10",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "continuity_k20",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "continuity_k5",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "normalized_stress",
+      "mean": 0.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.0,
+        "43": 0.0,
+        "44": 0.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "silhouette",
+      "mean": 0.35782677961425036,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.35782677961425036,
+        "43": 0.35782677961425036,
+        "44": 0.35782677961425036
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "spearman",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "trustworthiness_k10",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "trustworthiness_k20",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "trustworthiness_k5",
+      "mean": 1.0,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "continuity_k10",
+      "mean": 0.8383554950306868,
+      "standard_deviation": 7.19792839671112e-05,
+      "by_seed": {
+        "42": 0.838284341404546,
+        "43": 0.8384282724947687,
+        "44": 0.8383538711927458
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "continuity_k20",
+      "mean": 0.7834503505942372,
+      "standard_deviation": 0.0005286810517448989,
+      "by_seed": {
+        "42": 0.783395216361827,
+        "43": 0.7840044381913227,
+        "44": 0.782951397229562
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "continuity_k5",
+      "mean": 0.9285689586284552,
+      "standard_deviation": 0.0002653346680863274,
+      "by_seed": {
+        "42": 0.9285980167810831,
+        "43": 0.9288185681595292,
+        "44": 0.9282902909447532
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.34499654934437546,
+      "standard_deviation": 0.000978429736284172,
+      "by_seed": {
+        "42": 0.34575569358178054,
+        "43": 0.3453416149068323,
+        "44": 0.3438923395445135
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.27801932367149756,
+      "standard_deviation": 0.0012943408787792561,
+      "by_seed": {
+        "42": 0.279296066252588,
+        "43": 0.27805383022774327,
+        "44": 0.27670807453416146
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.513871635610766,
+      "standard_deviation": 0.00219109839425637,
+      "by_seed": {
+        "42": 0.515527950310559,
+        "43": 0.5146997929606625,
+        "44": 0.5113871635610766
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "normalized_stress",
+      "mean": 0.1639010485802332,
+      "standard_deviation": 0.00023066250495998596,
+      "by_seed": {
+        "42": 0.16401154420523262,
+        "43": 0.16363592406860658,
+        "44": 0.1640556774668604
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "silhouette",
+      "mean": 0.20247952257607893,
+      "standard_deviation": 0.0009555631777859422,
+      "by_seed": {
+        "42": 0.20254770187083723,
+        "43": 0.2033991701433271,
+        "44": 0.20149169571407247
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "spearman",
+      "mean": 0.3273651503141141,
+      "standard_deviation": 0.0048381022956227255,
+      "by_seed": {
+        "42": 0.3314380273386232,
+        "43": 0.3286402051780162,
+        "44": 0.3220172184257029
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "trustworthiness_k10",
+      "mean": 0.819778936607581,
+      "standard_deviation": 0.001366021506468878,
+      "by_seed": {
+        "42": 0.819354967283356,
+        "43": 0.8213066728667752,
+        "44": 0.8186751696726121
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "trustworthiness_k20",
+      "mean": 0.7738187128482589,
+      "standard_deviation": 0.0009384512552551209,
+      "by_seed": {
+        "42": 0.774618578634913,
+        "43": 0.7740519085366551,
+        "44": 0.7727856513732084
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 16,
+      "metric": "trustworthiness_k5",
+      "mean": 0.8753884711779448,
+      "standard_deviation": 0.0014939443715794793,
+      "by_seed": {
+        "42": 0.8765077912171734,
+        "43": 0.8759655660891359,
+        "44": 0.8736920562275253
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "continuity_k10",
+      "mean": 0.8962392651395209,
+      "standard_deviation": 0.00022042143988685288,
+      "by_seed": {
+        "42": 0.8963279857397505,
+        "43": 0.895988308366825,
+        "44": 0.8964015013119873
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "continuity_k20",
+      "mean": 0.851490721358605,
+      "standard_deviation": 0.00028053036945895315,
+      "by_seed": {
+        "42": 0.8518126808734543,
+        "43": 0.8513606259222402,
+        "44": 0.8512988572801208
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "continuity_k5",
+      "mean": 0.9612570556826849,
+      "standard_deviation": 8.682068347963998e-05,
+      "by_seed": {
+        "42": 0.9611785986705895,
+        "43": 0.9612422360248447,
+        "44": 0.9613503323526207
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.44679089026915114,
+      "standard_deviation": 0.001292960248115636,
+      "by_seed": {
+        "42": 0.4453416149068323,
+        "43": 0.44782608695652176,
+        "44": 0.4472049689440994
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.35538302277432715,
+      "standard_deviation": 0.0012970977314846416,
+      "by_seed": {
+        "42": 0.3541407867494824,
+        "43": 0.3552795031055901,
+        "44": 0.3567287784679089
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.6841959972394754,
+      "standard_deviation": 0.0006325156238724542,
+      "by_seed": {
+        "42": 0.6836438923395445,
+        "43": 0.6848861283643892,
+        "44": 0.6840579710144927
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "normalized_stress",
+      "mean": 0.10761251559942754,
+      "standard_deviation": 0.0001271525259213146,
+      "by_seed": {
+        "42": 0.10774866549777447,
+        "43": 0.10749684686144438,
+        "44": 0.10759203443906379
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "silhouette",
+      "mean": 0.28620804659637444,
+      "standard_deviation": 0.0006019697301964846,
+      "by_seed": {
+        "42": 0.2855203888771679,
+        "43": 0.28646405346565296,
+        "44": 0.2866396974463024
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "spearman",
+      "mean": 0.45237925974079174,
+      "standard_deviation": 0.0015461169557285926,
+      "by_seed": {
+        "42": 0.4534993126840878,
+        "43": 0.45302322192936934,
+        "44": 0.4506152446089181
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "trustworthiness_k10",
+      "mean": 0.8893206821595568,
+      "standard_deviation": 0.0014239849653479078,
+      "by_seed": {
+        "42": 0.8877926506571008,
+        "43": 0.8895587958503559,
+        "44": 0.8906105999712137
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "trustworthiness_k20",
+      "mean": 0.8464578734047867,
+      "standard_deviation": 0.001757908874383472,
+      "by_seed": {
+        "42": 0.8447294190316049,
+        "43": 0.8464003751873077,
+        "44": 0.8482438259954475
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 32,
+      "metric": "trustworthiness_k5",
+      "mean": 0.946853220006538,
+      "standard_deviation": 0.0021458739612654483,
+      "by_seed": {
+        "42": 0.9451881878609567,
+        "43": 0.9460965457121063,
+        "44": 0.9492749264465512
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "continuity_k10",
+      "mean": 0.947139941615645,
+      "standard_deviation": 0.00036741837743862815,
+      "by_seed": {
+        "42": 0.94738189346885,
+        "43": 0.9467171532644678,
+        "44": 0.947320778113617
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "continuity_k20",
+      "mean": 0.918941087204359,
+      "standard_deviation": 0.0005355886824958071,
+      "by_seed": {
+        "42": 0.9192789082964438,
+        "43": 0.9183235532983312,
+        "44": 0.9192208000183019
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "continuity_k5",
+      "mean": 0.9832758708365116,
+      "standard_deviation": 0.00018299231747882447,
+      "by_seed": {
+        "42": 0.9833775743707094,
+        "43": 0.9830646180669064,
+        "44": 0.983385420071919
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.5220841959972395,
+      "standard_deviation": 0.003100985774832432,
+      "by_seed": {
+        "42": 0.5186335403726708,
+        "43": 0.5246376811594203,
+        "44": 0.5229813664596273
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.4433402346445825,
+      "standard_deviation": 0.0014130845568973943,
+      "by_seed": {
+        "42": 0.4446169772256729,
+        "43": 0.4418219461697723,
+        "44": 0.4435817805383023
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.7694962042788129,
+      "standard_deviation": 0.0016734790411293832,
+      "by_seed": {
+        "42": 0.7697722567287785,
+        "43": 0.7710144927536232,
+        "44": 0.7677018633540372
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "normalized_stress",
+      "mean": 0.06551729798340886,
+      "standard_deviation": 0.0002576879425101008,
+      "by_seed": {
+        "42": 0.06541486122832756,
+        "43": 0.06532658019349742,
+        "44": 0.06581045252840158
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "silhouette",
+      "mean": 0.3283974723394699,
+      "standard_deviation": 0.0005380983448332148,
+      "by_seed": {
+        "42": 0.32779035132501233,
+        "43": 0.3285865650168721,
+        "44": 0.3288155006765254
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "spearman",
+      "mean": 0.6007239763184337,
+      "standard_deviation": 0.003242652020687989,
+      "by_seed": {
+        "42": 0.6025870984799788,
+        "43": 0.6026051317156661,
+        "44": 0.596979698759656
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "trustworthiness_k10",
+      "mean": 0.9410949834479246,
+      "standard_deviation": 0.0011021563741949456,
+      "by_seed": {
+        "42": 0.9418150817639309,
+        "43": 0.9416436930503427,
+        "44": 0.9398261755295003
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "trustworthiness_k20",
+      "mean": 0.9088087421692995,
+      "standard_deviation": 0.0002499560135196535,
+      "by_seed": {
+        "42": 0.9090209670224083,
+        "43": 0.9088720359630761,
+        "44": 0.9085332235224141
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 64,
+      "metric": "trustworthiness_k5",
+      "mean": 0.9773651520104609,
+      "standard_deviation": 0.0007212647332467904,
+      "by_seed": {
+        "42": 0.9765483273400893,
+        "43": 0.9776327775961643,
+        "44": 0.9779143510951291
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "continuity_k10",
+      "mean": 0.9883449769894782,
+      "standard_deviation": 0.00021141979133774077,
+      "by_seed": {
+        "42": 0.9883300672047475,
+        "43": 0.9881414067603326,
+        "44": 0.9885634570033547
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "continuity_k20",
+      "mean": 0.978157235510106,
+      "standard_deviation": 0.00022342830217063857,
+      "by_seed": {
+        "42": 0.9779316655799961,
+        "43": 0.9781615821923293,
+        "44": 0.9783784587579928
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "continuity_k5",
+      "mean": 0.9965133122661727,
+      "standard_deviation": 8.717591077934814e-05,
+      "by_seed": {
+        "42": 0.9965356870436962,
+        "43": 0.9964171297809742,
+        "44": 0.9965871199738476
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.6733609385783299,
+      "standard_deviation": 0.0013310767095918766,
+      "by_seed": {
+        "42": 0.6743271221532091,
+        "43": 0.6718426501035196,
+        "44": 0.6739130434782609
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.6380262249827466,
+      "standard_deviation": 0.0003162578119362271,
+      "by_seed": {
+        "42": 0.6376811594202898,
+        "43": 0.6383022774327122,
+        "44": 0.638095238095238
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.8466528640441684,
+      "standard_deviation": 0.0019568594725683634,
+      "by_seed": {
+        "42": 0.8488612836438924,
+        "43": 0.8459627329192546,
+        "44": 0.8451345755693582
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "normalized_stress",
+      "mean": 0.03233055787522239,
+      "standard_deviation": 0.0001587856097748807,
+      "by_seed": {
+        "42": 0.03250594645992031,
+        "43": 0.03228914536265581,
+        "44": 0.03219658180309104
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "silhouette",
+      "mean": 0.35596183504710466,
+      "standard_deviation": 0.0003795651716964118,
+      "by_seed": {
+        "42": 0.35582411005802667,
+        "43": 0.35567035938088004,
+        "44": 0.3563910357024073
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "spearman",
+      "mean": 0.8016756259801904,
+      "standard_deviation": 0.0009951732159769338,
+      "by_seed": {
+        "42": 0.8005395835150639,
+        "43": 0.8020938961931576,
+        "44": 0.8023933982323495
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "trustworthiness_k10",
+      "mean": 0.9840007676324811,
+      "standard_deviation": 0.00036135287685744473,
+      "by_seed": {
+        "42": 0.9844133700911194,
+        "43": 0.9838482744876607,
+        "44": 0.9837406583186634
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "trustworthiness_k20",
+      "mean": 0.9724193099451327,
+      "standard_deviation": 0.0002149466172365834,
+      "by_seed": {
+        "42": 0.9721892408176338,
+        "43": 0.972453702115004,
+        "44": 0.9726149869027602
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "trustworthiness_k5",
+      "mean": 0.9951083505866115,
+      "standard_deviation": 0.0003321808235435235,
+      "by_seed": {
+        "42": 0.9954913370382478,
+        "43": 0.9948985507246377,
+        "44": 0.9949351639969489
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "continuity_k10",
+      "mean": 0.9998979934529807,
+      "standard_deviation": 9.218967901358023e-07,
+      "by_seed": {
+        "42": 0.9998976982097186,
+        "43": 0.9998972553448257,
+        "44": 0.9998990268043977
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "continuity_k20",
+      "mean": 0.9998499250769248,
+      "standard_deviation": 1.2105515990789672e-06,
+      "by_seed": {
+        "42": 0.9998485524404332,
+        "43": 0.999850382622422,
+        "44": 0.9998508401679193
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "continuity_k5",
+      "mean": 0.9999587374232684,
+      "standard_deviation": 3.061466347866517e-06,
+      "by_seed": {
+        "42": 0.9999590280047946,
+        "43": 0.9999616432385311,
+        "44": 0.9999555410264792
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.9671497584541063,
+      "standard_deviation": 0.0003162578119362271,
+      "by_seed": {
+        "42": 0.9674948240165632,
+        "43": 0.9670807453416149,
+        "44": 0.9668737060041408
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.9642512077294686,
+      "standard_deviation": 0.00015812890596808931,
+      "by_seed": {
+        "42": 0.9640786749482402,
+        "43": 0.9643892339544513,
+        "44": 0.9642857142857143
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.9831608005521049,
+      "standard_deviation": 0.0012650312477449084,
+      "by_seed": {
+        "42": 0.9834368530020704,
+        "43": 0.9842650103519669,
+        "44": 0.9817805383022774
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "normalized_stress",
+      "mean": 0.0021013671650251535,
+      "standard_deviation": 6.955406853087703e-06,
+      "by_seed": {
+        "42": 0.0020951086253808617,
+        "43": 0.0021088554135846416,
+        "44": 0.0021001374561099577
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "silhouette",
+      "mean": 0.3582563504103418,
+      "standard_deviation": 2.5551661097823987e-06,
+      "by_seed": {
+        "42": 0.35825346132344305,
+        "43": 0.35825831337111064,
+        "44": 0.35825727653647177
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "spearman",
+      "mean": 0.9982788320572636,
+      "standard_deviation": 2.0591700766809405e-05,
+      "by_seed": {
+        "42": 0.998302266498105,
+        "43": 0.9982636308194336,
+        "44": 0.9982705988542524
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "trustworthiness_k10",
+      "mean": 0.9998851503710838,
+      "standard_deviation": 3.1105807812646397e-06,
+      "by_seed": {
+        "42": 0.9998883980469658,
+        "43": 0.9998848551278219,
+        "44": 0.9998821979384639
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "trustworthiness_k20",
+      "mean": 0.9998217860288482,
+      "standard_deviation": 2.1823529309585124e-06,
+      "by_seed": {
+        "42": 0.9998206421651052,
+        "43": 0.9998204133923567,
+        "44": 0.9998243025290827
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "pca",
+      "dimensions": 256,
+      "metric": "trustworthiness_k5",
+      "mean": 0.9999476953252697,
+      "standard_deviation": 3.9948355191679e-06,
+      "by_seed": {
+        "42": 0.9999485670698486,
+        "43": 0.999951182303585,
+        "44": 0.9999433366023756
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "continuity_k10",
+      "mean": 0.7309423057760653,
+      "standard_deviation": 0.00265789788422834,
+      "by_seed": {
+        "42": 0.7325228905791565,
+        "43": 0.7324303318165211,
+        "44": 0.7278736949325184
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "continuity_k20",
+      "mean": 0.6660779581269612,
+      "standard_deviation": 0.0029097652328794934,
+      "by_seed": {
+        "42": 0.6675387483842925,
+        "43": 0.6679679260606477,
+        "44": 0.6627271999359436
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "continuity_k5",
+      "mean": 0.8202483019142058,
+      "standard_deviation": 0.002994745545286963,
+      "by_seed": {
+        "42": 0.8233461915658712,
+        "43": 0.8200300751879699,
+        "44": 0.8173686389887763
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.236783988957902,
+      "standard_deviation": 0.0038972554599021364,
+      "by_seed": {
+        "42": 0.23933747412008283,
+        "43": 0.23871635610766045,
+        "44": 0.23229813664596274
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.20144927536231885,
+      "standard_deviation": 0.0037050787097667134,
+      "by_seed": {
+        "42": 0.20445134575569357,
+        "43": 0.2025879917184265,
+        "44": 0.19730848861283645
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.32091097308488614,
+      "standard_deviation": 0.004362589545694718,
+      "by_seed": {
+        "42": 0.3204968944099379,
+        "43": 0.3167701863354037,
+        "44": 0.32546583850931676
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "normalized_stress",
+      "mean": 0.3684192485695388,
+      "standard_deviation": 0.0032675461898480787,
+      "by_seed": {
+        "42": 0.366278009676198,
+        "43": 0.3721802546248631,
+        "44": 0.3667994814075553
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "silhouette",
+      "mean": -0.03238140670772971,
+      "standard_deviation": 0.01111582110130912,
+      "by_seed": {
+        "42": -0.03941005108931923,
+        "43": -0.03816816495816174,
+        "44": -0.01956600407570815
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "spearman",
+      "mean": 0.06954440091696977,
+      "standard_deviation": 0.005081451800341887,
+      "by_seed": {
+        "42": 0.07207110561401245,
+        "43": 0.0728672207119309,
+        "44": 0.06369487642496595
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "trustworthiness_k10",
+      "mean": 0.7056820303879128,
+      "standard_deviation": 0.006828676378843446,
+      "by_seed": {
+        "42": 0.7121081476068689,
+        "43": 0.7064261910297716,
+        "44": 0.6985117525270979
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "trustworthiness_k20",
+      "mean": 0.649137793639355,
+      "standard_deviation": 0.007971237139954443,
+      "by_seed": {
+        "42": 0.6547226702355216,
+        "43": 0.6526815597725999,
+        "44": 0.6400091509099436
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 16,
+      "metric": "trustworthiness_k5",
+      "mean": 0.7697463949729396,
+      "standard_deviation": 0.0011783218118840042,
+      "by_seed": {
+        "42": 0.7684132069303694,
+        "43": 0.7706483600305111,
+        "44": 0.7701776179579383
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "continuity_k10",
+      "mean": 0.7307431641958496,
+      "standard_deviation": 0.00217844004427187,
+      "by_seed": {
+        "42": 0.7332522890579156,
+        "43": 0.7293342633496086,
+        "44": 0.7296429401800246
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "continuity_k20",
+      "mean": 0.6652973092511887,
+      "standard_deviation": 0.0014808400876148815,
+      "by_seed": {
+        "42": 0.6668199444082221,
+        "43": 0.6652098418036443,
+        "44": 0.6638621415416995
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "continuity_k5",
+      "mean": 0.8205548654244307,
+      "standard_deviation": 0.0035656334360249474,
+      "by_seed": {
+        "42": 0.8244062329737387,
+        "43": 0.8173686389887763,
+        "44": 0.819889724310777
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.23850931677018633,
+      "standard_deviation": 0.0025859204962312295,
+      "by_seed": {
+        "42": 0.24057971014492754,
+        "43": 0.23933747412008283,
+        "44": 0.23561076604554865
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.20117322291235334,
+      "standard_deviation": 0.004555257527510996,
+      "by_seed": {
+        "42": 0.20527950310559007,
+        "43": 0.20196687370600414,
+        "44": 0.19627329192546583
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.3249137336093858,
+      "standard_deviation": 0.005009039975603619,
+      "by_seed": {
+        "42": 0.3267080745341615,
+        "43": 0.31925465838509315,
+        "44": 0.3287784679089027
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "normalized_stress",
+      "mean": 0.3694973578831876,
+      "standard_deviation": 0.002843510524242121,
+      "by_seed": {
+        "42": 0.3691133898972013,
+        "43": 0.37251334232603533,
+        "44": 0.36686534142632615
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "silhouette",
+      "mean": -0.025262344469928713,
+      "standard_deviation": 0.008140161529506619,
+      "by_seed": {
+        "42": -0.029439876768660878,
+        "43": -0.03046558748445201,
+        "44": -0.01588156915667325
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "spearman",
+      "mean": 0.06998059106869625,
+      "standard_deviation": 0.002886158169019277,
+      "by_seed": {
+        "42": 0.07074313818410527,
+        "43": 0.07240890829955557,
+        "44": 0.0667897267224279
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "trustworthiness_k10",
+      "mean": 0.7046696412425313,
+      "standard_deviation": 0.00846274025091881,
+      "by_seed": {
+        "42": 0.7105333200473866,
+        "43": 0.7085076560268376,
+        "44": 0.6949679476533697
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "trustworthiness_k20",
+      "mean": 0.6475647522200488,
+      "standard_deviation": 0.0076977138166833565,
+      "by_seed": {
+        "42": 0.6518373883303021,
+        "43": 0.6521784884984501,
+        "44": 0.6386783798313944
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 32,
+      "metric": "trustworthiness_k5",
+      "mean": 0.7693692201518288,
+      "standard_deviation": 0.004663014175013988,
+      "by_seed": {
+        "42": 0.7726629617522066,
+        "43": 0.7714111365369947,
+        "44": 0.7640335621662853
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "continuity_k10",
+      "mean": 0.7306392385676274,
+      "standard_deviation": 0.0013987917849506099,
+      "by_seed": {
+        "42": 0.7302430221100298,
+        "43": 0.7321933990987699,
+        "44": 0.7294812944940823
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "continuity_k20",
+      "mean": 0.6656020345523108,
+      "standard_deviation": 0.0014444339836099476,
+      "by_seed": {
+        "42": 0.6651647735721721,
+        "43": 0.6672145773995402,
+        "44": 0.6644267526852201
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "continuity_k5",
+      "mean": 0.8198891431477244,
+      "standard_deviation": 0.0011244884466864215,
+      "by_seed": {
+        "42": 0.8211511387163561,
+        "43": 0.818993570883731,
+        "44": 0.819522719843086
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.23871635610766045,
+      "standard_deviation": 0.0010758079550117303,
+      "by_seed": {
+        "42": 0.23809523809523808,
+        "43": 0.23995859213250517,
+        "44": 0.23809523809523808
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.19941338854382332,
+      "standard_deviation": 0.004195208281862645,
+      "by_seed": {
+        "42": 0.20351966873706004,
+        "43": 0.19958592132505176,
+        "44": 0.19513457556935818
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.325879917184265,
+      "standard_deviation": 0.005841298542304719,
+      "by_seed": {
+        "42": 0.3250517598343685,
+        "43": 0.3204968944099379,
+        "44": 0.3320910973084886
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "normalized_stress",
+      "mean": 0.3657444460545115,
+      "standard_deviation": 0.00416782599335283,
+      "by_seed": {
+        "42": 0.3680058595820625,
+        "43": 0.36829277179316444,
+        "44": 0.36093470678830764
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "silhouette",
+      "mean": -0.023267566693725407,
+      "standard_deviation": 0.0062632719335950215,
+      "by_seed": {
+        "42": -0.028265126806039445,
+        "43": -0.025296133543540458,
+        "44": -0.016241439731596315
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "spearman",
+      "mean": 0.069442464705153,
+      "standard_deviation": 0.005773581256185013,
+      "by_seed": {
+        "42": 0.07391587388140636,
+        "43": 0.07148661263470665,
+        "44": 0.06292490759934598
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "trustworthiness_k10",
+      "mean": 0.70554105173031,
+      "standard_deviation": 0.00586144466970199,
+      "by_seed": {
+        "42": 0.7112680329048615,
+        "43": 0.7058013086657589,
+        "44": 0.6995538136203098
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "trustworthiness_k20",
+      "mean": 0.6467483385379135,
+      "standard_deviation": 0.005106011601857812,
+      "by_seed": {
+        "42": 0.6520544936687143,
+        "43": 0.6463212198162955,
+        "44": 0.6418693021287305
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 64,
+      "metric": "trustworthiness_k5",
+      "mean": 0.775685009625513,
+      "standard_deviation": 0.0023443948261830504,
+      "by_seed": {
+        "42": 0.7768595401547347,
+        "43": 0.7772099814754276,
+        "44": 0.7729855072463768
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "continuity_k10",
+      "mean": 0.7311928196838683,
+      "standard_deviation": 0.004445953114161138,
+      "by_seed": {
+        "42": 0.7324608894941376,
+        "43": 0.7348669744577673,
+        "44": 0.7262505950997
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "continuity_k20",
+      "mean": 0.6651997758027064,
+      "standard_deviation": 0.004786580827044051,
+      "by_seed": {
+        "42": 0.6661329398442057,
+        "43": 0.6694510597897578,
+        "44": 0.6600153277741556
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "continuity_k5",
+      "mean": 0.8195276597290327,
+      "standard_deviation": 0.004940138327452453,
+      "by_seed": {
+        "42": 0.8228536558788275,
+        "43": 0.8218781736951073,
+        "44": 0.8138511496131633
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.24265010351966873,
+      "standard_deviation": 0.002707390648161915,
+      "by_seed": {
+        "42": 0.24389233954451345,
+        "43": 0.24451345755693582,
+        "44": 0.23954451345755692
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.20193236714975846,
+      "standard_deviation": 0.005615246289190592,
+      "by_seed": {
+        "42": 0.20610766045548654,
+        "43": 0.2041407867494824,
+        "44": 0.19554865424430642
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.32643202208419597,
+      "standard_deviation": 0.00840827848751859,
+      "by_seed": {
+        "42": 0.33043478260869563,
+        "43": 0.3167701863354037,
+        "44": 0.3320910973084886
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "normalized_stress",
+      "mean": 0.36759780362070127,
+      "standard_deviation": 0.0014604190323310035,
+      "by_seed": {
+        "42": 0.367122056321612,
+        "43": 0.36923677403012783,
+        "44": 0.36643458051036404
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "silhouette",
+      "mean": -0.02188927026448233,
+      "standard_deviation": 0.0028030342838190605,
+      "by_seed": {
+        "42": -0.021302060052239363,
+        "43": -0.02493939297824633,
+        "44": -0.0194263577629613
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "spearman",
+      "mean": 0.06815570930700629,
+      "standard_deviation": 0.0081811087239143,
+      "by_seed": {
+        "42": 0.07214161108738465,
+        "43": 0.07357996680005599,
+        "44": 0.05874555003357823
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "trustworthiness_k10",
+      "mean": 0.7102745393282478,
+      "standard_deviation": 0.00867419052472955,
+      "by_seed": {
+        "42": 0.7201939748231309,
+        "43": 0.7065169783328351,
+        "44": 0.7041126648287774
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "trustworthiness_k20",
+      "mean": 0.6496715204618159,
+      "standard_deviation": 0.0060076905368665326,
+      "by_seed": {
+        "42": 0.6548411745192912,
+        "43": 0.651092733033641,
+        "44": 0.6430806538325154
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "trustworthiness_k5",
+      "mean": 0.7782389306599833,
+      "standard_deviation": 0.003509938718454637,
+      "by_seed": {
+        "42": 0.7820682140132941,
+        "43": 0.77517445788384,
+        "44": 0.7774741200828157
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "continuity_k10",
+      "mean": 0.7225612352978082,
+      "standard_deviation": 0.000739817479502627,
+      "by_seed": {
+        "42": 0.7227302620653004,
+        "43": 0.7232019131763378,
+        "44": 0.7217515306517864
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "continuity_k20",
+      "mean": 0.6580597020616237,
+      "standard_deviation": 0.0013573129074974195,
+      "by_seed": {
+        "42": 0.6575793555471672,
+        "43": 0.659591869416515,
+        "44": 0.6570078812211889
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "continuity_k5",
+      "mean": 0.8097864952235662,
+      "standard_deviation": 0.0009532718629240365,
+      "by_seed": {
+        "42": 0.8108009153318078,
+        "43": 0.8089092295957284,
+        "44": 0.8096493407431622
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k10",
+      "mean": 0.23844030365769497,
+      "standard_deviation": 0.0009335920813297959,
+      "by_seed": {
+        "42": 0.23850931677018633,
+        "43": 0.23933747412008283,
+        "44": 0.23747412008281574
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k20",
+      "mean": 0.1982056590752243,
+      "standard_deviation": 0.0016830570598008615,
+      "by_seed": {
+        "42": 0.19968944099378882,
+        "43": 0.19855072463768117,
+        "44": 0.1963768115942029
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "neighborhood_overlap_k5",
+      "mean": 0.3240855762594893,
+      "standard_deviation": 0.0076613880394080895,
+      "by_seed": {
+        "42": 0.31925465838509315,
+        "43": 0.32008281573498965,
+        "44": 0.33291925465838507
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "normalized_stress",
+      "mean": 0.35657637180505897,
+      "standard_deviation": 0.004484165735559571,
+      "by_seed": {
+        "42": 0.3596980983060133,
+        "43": 0.3585930580069159,
+        "44": 0.3514379591022477
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "silhouette",
+      "mean": -0.019603361881817584,
+      "standard_deviation": 0.015144593648693524,
+      "by_seed": {
+        "42": -0.03352141213456322,
+        "43": -0.021813558350301306,
+        "44": -0.0034751151605882224
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "spearman",
+      "mean": 0.06563614767681447,
+      "standard_deviation": 0.0034234008261033824,
+      "by_seed": {
+        "42": 0.06732312098616125,
+        "43": 0.06788866877509148,
+        "44": 0.061696653269190674
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "trustworthiness_k10",
+      "mean": 0.7081566117883253,
+      "standard_deviation": 0.003388686533195785,
+      "by_seed": {
+        "42": 0.711361477397283,
+        "43": 0.7084983558640847,
+        "44": 0.7046100021036082
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "trustworthiness_k20",
+      "mean": 0.6466289954207322,
+      "standard_deviation": 0.0011923462349223081,
+      "by_seed": {
+        "42": 0.6476151584823215,
+        "43": 0.6469679603765599,
+        "44": 0.6453038674033149
+      }
+    },
+    {
+      "experiment": "e2",
+      "method": "umap",
+      "dimensions": 256,
+      "metric": "trustworthiness_k5",
+      "mean": 0.7739490755875196,
+      "standard_deviation": 0.004836463540008607,
+      "by_seed": {
+        "42": 0.7691672659910647,
+        "43": 0.7738415604227962,
+        "44": 0.7788384003486979
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "eer",
+      "mean": 0.002666666666666706,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.002666666666666706,
+        "43": 0.002666666666666706,
+        "44": 0.002666666666666706
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "external_threshold_accuracy",
+      "mean": 0.9973333333333333,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.9973333333333333,
+        "43": 0.9973333333333333,
+        "44": 0.9973333333333333
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "roc_auc",
+      "mean": 0.999174,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.999174,
+        "43": 0.999174,
+        "44": 0.999174
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "eer",
+      "mean": 0.004111111111111124,
+      "standard_deviation": 0.0007698003589194895,
+      "by_seed": {
+        "42": 0.0036666666666666666,
+        "43": 0.003666666666666707,
+        "44": 0.005
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "external_threshold_accuracy",
+      "mean": 0.9941111111111112,
+      "standard_deviation": 0.004865791397699422,
+      "by_seed": {
+        "42": 0.9966666666666667,
+        "43": 0.9971666666666666,
+        "44": 0.9885
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "pca",
+      "dimensions": 128,
+      "metric": "roc_auc",
+      "mean": 0.9985689629629628,
+      "standard_deviation": 0.00020407050141395074,
+      "by_seed": {
+        "42": 0.9986663333333332,
+        "43": 0.9987061111111111,
+        "44": 0.9983344444444443
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "eer",
+      "mean": 0.21633333333333332,
+      "standard_deviation": 0.006359594676112966,
+      "by_seed": {
+        "42": 0.22233333333333333,
+        "43": 0.21699999999999997,
+        "44": 0.20966666666666667
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "external_threshold_accuracy",
+      "mean": 0.7755555555555556,
+      "standard_deviation": 0.00702640522389437,
+      "by_seed": {
+        "42": 0.7736666666666666,
+        "43": 0.7833333333333333,
+        "44": 0.7696666666666667
+      }
+    },
+    {
+      "experiment": "verification",
+      "method": "umap",
+      "dimensions": 128,
+      "metric": "roc_auc",
+      "mean": 0.8708575925925927,
+      "standard_deviation": 0.003766592045038179,
+      "by_seed": {
+        "42": 0.8674995555555556,
+        "43": 0.8701428888888889,
+        "44": 0.8749303333333334
+      }
+    },
+    {
+      "experiment": "verification_official_baseline",
+      "method": "original",
+      "dimensions": 512,
+      "metric": "cv_accuracy",
+      "mean": 0.9964999999999999,
+      "standard_deviation": 0.0,
+      "by_seed": {
+        "42": 0.9964999999999999,
+        "43": 0.9964999999999999,
+        "44": 0.9964999999999999
+      }
+    }
+  ],
+  "caveat": "Across-seed summaries are descriptive for overlapping reducer fitting subsamples. The identity bootstrap is conditional on the gallery and the fitted models."
+}

@@ -1,0 +1,48 @@
+{
+  "stage": "confirmation on unused Glint360K evaluation identities",
+  "git_revision": "28ee467329f40fec3b093900802ee7917aa34a9b",
+  "checkpoint_epoch": 9,
+  "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+  "configuration_sha256": "6d124ac119453ff202579dae78d678ed5169a3e82ac83c931d7379be44adfd9d",
+  "dataset_index": "artifacts/glint360k-seed42.sqlite",
+  "selection_seed": 42,
+  "run_seeds": [
+    42,
+    43,
+    44
+  ],
+  "fitting_pool_size": 45000,
+  "fitting_images_per_seed": 30000,
+  "excluded_fit_sample_sources": [
+    "artifacts/pilot-epoch09/fit/samples.jsonl",
+    "artifacts/pilot-epoch09-expanded/fit/samples.jsonl"
+  ],
+  "excluded_validation_identity_sources": [
+    "artifacts/pilot-epoch09/validation/samples.jsonl",
+    "artifacts/pilot-epoch09-expanded/validation/samples.jsonl"
+  ],
+  "excluded_classification_identity_sources": [
+    "artifacts/pilot-epoch09/classification/samples.jsonl",
+    "artifacts/pilot-epoch09-expanded/classification/samples.jsonl"
+  ],
+  "validation_selection": "All remaining identities with at least two images, up to six images per identity.",
+  "classification_selection": "All remaining identities with indexed gallery and at least one probe, keeping the indexed gallery and up to five probes per identity.",
+  "measurements": {
+    "intrinsic": "TwoNN with 10 percent trim; MLE at k=5,10,20; participation ratio and covariance spectrum.",
+    "geometry": "Trustworthiness at k=10 and Spearman distance correlation; all five matched dimensions; same evaluation images per representation.",
+    "classification": "Balanced accuracy and an identity-cluster paired bootstrap of PCA minus UMAP at 128 dimensions.",
+    "lfw": "Secondary descriptive comparison at 128 dimensions with the same verified LFW pairs and fresh Glint360K validation for score calibration.",
+    "ijbc": "Original 512-dimensional epoch 9 template baseline remains the reference."
+  },
+  "primary_paired_contrast": {
+    "dimensions": 128,
+    "metric": "balanced_accuracy",
+    "replicates": 5000,
+    "seed": 4109,
+    "percentile_interval": [
+      0.025,
+      0.975
+    ],
+    "population": "Evaluation identities conditional on fitted reducers and gallery. Average per-identity recall over three run seeds before paired resampling."
+  }
+}

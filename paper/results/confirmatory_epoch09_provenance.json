@@ -1,0 +1,25 @@
+{
+  "research_source_commit": "28ee467329f40fec3b093900802ee7917aa34a9b",
+  "checkpoint_sha256": "b938bfc3ca04a8276a30d46f14be096404ef3367c0de9e79c9d32a41fa4ece8c",
+  "lfw_figure_seed": 42,
+  "displayed_intervals": "Geometry and classification curves show sample standard deviation across overlapping fit samples. The 128D classification contrast shows a paired 95% percentile interval from 5,000 identity resamples.",
+  "roc_display": "Empirical ROC evaluated on a logarithmic FAR display grid. IJB-C markers use exact measured operating points.",
+  "matplotlib": "3.11.2",
+  "source_sha256": {
+    "artifacts/confirmatory-epoch09/summary.json": "d46579b75515c026380338610bbf1150a59d40338173fc3d3cc3bd4b3da476c5",
+    "artifacts/confirmatory-epoch09/protocol.json": "a864d6ea69a54bc0f2f01d962f199808511b90bc0b090c00f6c0ffbdbaeaa8bf",
+    "artifacts/confirmatory-epoch09/config.yaml": "6d124ac119453ff202579dae78d678ed5169a3e82ac83c931d7379be44adfd9d",
+    "artifacts/ijbc-epoch10.slu4GD/verification/comparison-epoch09-vs-epoch10.json": "c6d8af167d2a20b910469e8b3ac60ca68e8da5dc082c424eb61d1a4ac20dbe59",
+    "artifacts/pilot-epoch09-expanded/seed-42/e1/results.json": "ea99ae9239ed8346933d14a02dade1a1610a767c6142a89c0252b04b382074e5",
+    "artifacts/pilot-epoch09-expanded/seed-43/e1/results.json": "1252606a915f7098f01440f6fca722d95737feb9890f56663db616ea8f4c952c",
+    "artifacts/pilot-epoch09-expanded/seed-44/e1/results.json": "3af360a65ce9917f4fd511e081ddd91b03766bb97fda1eba8f44c9d0a25155ea",
+    "artifacts/confirmatory-epoch09/seed-42/e1/results.json": "22419129ff5d70dfd9d8f3b26b7643372a15ed8560fcd8f2526642eb7cc902fd",
+    "artifacts/confirmatory-epoch09/seed-43/e1/results.json": "6631cc4edef4bd88e3f3fb393891f8ea6fd34749fa1139e5ceae4f350da3ae6b",
+    "artifacts/confirmatory-epoch09/seed-44/e1/results.json": "93d538515237b8f58e8fa4eeb89bfdc665acad7330f46c82bf5ebf3348420734",
+    "artifacts/confirmatory-epoch09/seed-42/lfw/roc-original-512-fit-None.npz": "37137130b7f99733842f2c41aebb126d45eeeb817ec6f86de0378f3117677c47",
+    "artifacts/confirmatory-epoch09/seed-42/lfw/roc-pca-128-fit-42.npz": "a547f7ac629fe741cda723d8fa235cb67c4451c0c79b515b0b3b4cc58f681037",
+    "artifacts/confirmatory-epoch09/seed-42/lfw/roc-umap-128-fit-42.npz": "e2d0fa42936d6288b4393341520acb32b9f938082dac3acfcaa0f66f178936d0",
+    "artifacts/ijbc-epoch09.P3c5h5/verification/roc.npz": "dfeba48fb3fdcfc17fb57492c59841a0d6d8f8dd5b2376a916f0904a9c93ad96",
+    "artifacts/ijbc-epoch10.slu4GD/verification/roc.npz": "2f804999a693b3cf95ee28d5d6be096acc77191729dc477d412af772447514ef"
+  }
+}
