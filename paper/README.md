@@ -1,4 +1,4 @@
-# Face Embedding Geometry — manuscript v0.6
+# Face Embedding Geometry — manuscript v0.7
 
 Manuscript and aggregate verification materials for the UFSCar Pattern Recognition course.
 
@@ -9,10 +9,6 @@ Run latexmk -pdf main.tex or tectonic main.tex from this directory. The vector f
 ## Reproducibility
 
 The confirmatory protocol and configuration record the software revision, checkpoint SHA-256, fitting design, seeds and primary contrast. The CSV contains per-seed aggregate metrics, and the summary JSON includes the identity-bootstrap interval and measured resources. The provenance file records hashes of the underlying evidence. With authorized access to the private embedding stores and frozen checkpoint, use the e1, fit, geometry, classification and verification subcommands of feg-experiment with the recorded configuration and seeds. The CFP-FP and AgeDB-30 extension reuses the confirmatory reducers and the Glint360K calibration pairs. Its aggregate metrics, provenance, and original ten-fold baselines are included in the cfpfp_agedb30 files under results/. Restricted biometric data and model weights are maintained separately.
-
-## Submission metadata
-
-Confirm the funding statement and record the public repository URL after release approval.
 
 ## IJB-C image-level reduction
 
