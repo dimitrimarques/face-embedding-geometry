@@ -520,14 +520,14 @@ The local dimension estimates for the tested embeddings were much smaller than t
 
 \section*{Statements and declarations}
 \subsection*{Funding}
-Funding information is pending author confirmation.
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 \subsection*{Code availability}
-The implementation repository and its release information are described in Section~\ref{sec:reproducibility}.
+The source code, experimental configurations, aggregate results, and reproduction instructions are publicly available at \url{https://github.com/dimitrimarques/face-embedding-geometry}.
 \subsection*{Data availability}
 Access to the datasets is subject to the original providers' terms and applicable authorizations; see Section~\ref{sec:reproducibility}.
 
 \section{Reproducibility}\label{sec:reproducibility}
-The research repository is \texttt{face-embedding-geometry}. The public URL remains subject to release approval. The LaTeX package includes the confirmatory configuration, a protocol record created before the evaluated runs, per-seed aggregate metrics and a provenance file. These records link the reported results to the software revision and epoch 9 checkpoint through checksums. The bundle also includes the pilot summaries, the paired IJB-C checkpoint comparison and the per-seed aggregate CFP-FP and AgeDB-30 metrics. The pose and age summary records the benchmark archive and calibration checksums, per-run timing and memory measurements, and the reproduced 512D ten-fold baselines. The IJB-C extension includes per-seed metrics, reducer checksums, run resources and the evaluator for cached embeddings.
+The LaTeX package includes the confirmatory configuration, a protocol record created before the evaluated runs, per-seed aggregate metrics and a provenance file. These records link the reported results to the software revision and epoch 9 checkpoint through checksums. The bundle also includes the pilot summaries, the paired IJB-C checkpoint comparison and the per-seed aggregate CFP-FP and AgeDB-30 metrics. The pose and age summary records the benchmark archive and calibration checksums, per-run timing and memory measurements, and the reproduced 512D ten-fold baselines. The IJB-C extension includes per-seed metrics, reducer checksums, run resources and the evaluator for cached embeddings.
 
 As a consistency check, the seed-42 intrinsic-dimension analysis was recomputed from the private fitting store. The estimated dimensions and covariance spectrum matched the recorded results within numerical tolerance. Re-evaluating the stored PCA and UMAP reducers for the three seeds also reproduced the paired classification contrast and both bootstrap interval endpoints.
 
