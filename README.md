@@ -2,7 +2,7 @@
 
 This UFSCar Pattern Recognition project studies the intrinsic dimensionality, geometric preservation and verification performance of 512-dimensional face embeddings. The experiments compare PCA and UMAP with a frozen IResNet-50 trained on Glint360K using AdaFace. The verification benchmarks are LFW, CFP-FP, AgeDB-30 and IJB-C.
 
-[Read the paper](paper/face-embedding-geometry-v0.7.pdf) · [Release v0.1.0](https://github.com/dimitrimarques/face-embedding-geometry/releases/tag/v0.1.0) · [Reproduce the experiments](paper/README.md) · [Code provenance](NOTICES/PROVENANCE.md)
+[Read the paper](paper/face-embedding-geometry-v0.7.pdf) · [Release v0.1.1](https://github.com/dimitrimarques/face-embedding-geometry/releases/tag/v0.1.1) · [Reproduce the experiments](paper/README.md) · [Code provenance](NOTICES/PROVENANCE.md)
 
 ## Selected results
 
